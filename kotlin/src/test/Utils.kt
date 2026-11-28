@@ -39,7 +39,6 @@ class TestSettingsIniFile(
     section: String = "",
     private val base: ConfigurationProvider = ApiSettings.fromIniFile(filename, section),
 ) : ConfigurationProvider by base {
-
     override fun readConfig(): Map<String, String> {
         return base.readConfig().plus(
             mapOf(

@@ -35,7 +35,6 @@ import com.looker.rtl.*
 import java.util.*
 
 class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
-
     //region Alert: Alert
 
     /**
@@ -45,9 +44,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /alerts/{alert_id}/follow -> ByteArray
      */
-    fun follow_alert(
-        alert_id: String,
-    ): SDKResponse {
+    fun follow_alert(alert_id: String): SDKResponse {
         val path_alert_id = encodeParam(alert_id)
         return this.post<ByteArray>("/alerts/${path_alert_id}/follow", mapOf())
     }
@@ -59,9 +56,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /alerts/{alert_id}/follow -> ByteArray
      */
-    fun unfollow_alert(
-        alert_id: String,
-    ): SDKResponse {
+    fun unfollow_alert(alert_id: String): SDKResponse {
         val path_alert_id = encodeParam(alert_id)
         return this.delete<ByteArray>("/alerts/${path_alert_id}/follow", mapOf())
     }
@@ -118,9 +113,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /alerts/{alert_id} -> ByteArray
      */
-    fun get_alert(
-        alert_id: String,
-    ): SDKResponse {
+    fun get_alert(alert_id: String): SDKResponse {
         val path_alert_id = encodeParam(alert_id)
         return this.get<ByteArray>("/alerts/${path_alert_id}", mapOf())
     }
@@ -168,9 +161,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /alerts/{alert_id} -> ByteArray
      */
-    fun delete_alert(
-        alert_id: String,
-    ): SDKResponse {
+    fun delete_alert(alert_id: String): SDKResponse {
         val path_alert_id = encodeParam(alert_id)
         return this.delete<ByteArray>("/alerts/${path_alert_id}", mapOf())
     }
@@ -216,9 +207,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /alerts -> ByteArray
      */
-    fun create_alert(
-        body: WriteAlert,
-    ): SDKResponse {
+    fun create_alert(body: WriteAlert): SDKResponse {
         return this.post<ByteArray>("/alerts", mapOf(), body)
     }
 
@@ -271,9 +260,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PATCH /alert_notifications/{alert_notification_id} -> ByteArray
      */
-    fun read_alert_notification(
-        alert_notification_id: String,
-    ): SDKResponse {
+    fun read_alert_notification(alert_notification_id: String): SDKResponse {
         val path_alert_notification_id = encodeParam(alert_notification_id)
         return this.patch<ByteArray>("/alert_notifications/${path_alert_notification_id}", mapOf())
     }
@@ -360,9 +347,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /login/{user_id} -> ByteArray
      */
-    fun login_user(
-        user_id: String,
-    ): SDKResponse {
+    fun login_user(user_id: String): SDKResponse {
         val path_user_id = encodeParam(user_id)
         return this.post<ByteArray>("/login/${path_user_id}", mapOf())
     }
@@ -389,9 +374,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /artifact/usage -> ByteArray
      */
-    @JvmOverloads fun artifact_usage(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun artifact_usage(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/artifact/usage",
             mapOf("fields" to fields),
@@ -456,9 +439,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /artifact/{namespace}/purge -> ByteArray
      */
-    fun purge_artifacts(
-        namespace: String,
-    ): SDKResponse {
+    fun purge_artifacts(namespace: String): SDKResponse {
         val path_namespace = encodeParam(namespace)
         return this.delete<ByteArray>("/artifact/${path_namespace}/purge", mapOf())
     }
@@ -643,9 +624,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /embed_config/secrets -> ByteArray
      */
-    @JvmOverloads fun create_embed_secret(
-        body: WriteEmbedSecret? = null,
-    ): SDKResponse {
+    @JvmOverloads fun create_embed_secret(body: WriteEmbedSecret? = null): SDKResponse {
         return this.post<ByteArray>("/embed_config/secrets", mapOf(), body)
     }
 
@@ -658,9 +637,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /embed_config/secrets/{embed_secret_id} -> ByteArray
      */
-    fun delete_embed_secret(
-        embed_secret_id: String,
-    ): SDKResponse {
+    fun delete_embed_secret(embed_secret_id: String): SDKResponse {
         val path_embed_secret_id = encodeParam(embed_secret_id)
         return this.delete<ByteArray>("/embed_config/secrets/${path_embed_secret_id}", mapOf())
     }
@@ -715,9 +692,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /embed/sso_url -> ByteArray
      */
-    fun create_sso_embed_url(
-        body: EmbedSsoParams,
-    ): SDKResponse {
+    fun create_sso_embed_url(body: EmbedSsoParams): SDKResponse {
         return this.post<ByteArray>("/embed/sso_url", mapOf(), body)
     }
 
@@ -752,9 +727,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /embed/token_url/me -> ByteArray
      */
-    fun create_embed_url_as_me(
-        body: EmbedParams,
-    ): SDKResponse {
+    fun create_embed_url_as_me(body: EmbedParams): SDKResponse {
         return this.post<ByteArray>("/embed/token_url/me", mapOf(), body)
     }
 
@@ -765,9 +738,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /embed/sso/validate -> ByteArray
      */
-    @JvmOverloads fun validate_embed_url(
-        url: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun validate_embed_url(url: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/embed/sso/validate",
             mapOf("url" to url),
@@ -812,9 +783,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /embed/cookieless_session/acquire -> ByteArray
      */
-    fun acquire_embed_cookieless_session(
-        body: EmbedCookielessSessionAcquire,
-    ): SDKResponse {
+    fun acquire_embed_cookieless_session(body: EmbedCookielessSessionAcquire): SDKResponse {
         return this.post<ByteArray>("/embed/cookieless_session/acquire", mapOf(), body)
     }
 
@@ -831,9 +800,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /embed/cookieless_session/{session_reference_token} -> ByteArray
      */
-    fun delete_embed_cookieless_session(
-        session_reference_token: String,
-    ): SDKResponse {
+    fun delete_embed_cookieless_session(session_reference_token: String): SDKResponse {
         val path_session_reference_token = encodeParam(session_reference_token)
         return this.delete<ByteArray>("/embed/cookieless_session/${path_session_reference_token}", mapOf())
     }
@@ -860,9 +827,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PUT /embed/cookieless_session/generate_tokens -> ByteArray
      */
-    fun generate_tokens_for_cookieless_session(
-        body: EmbedCookielessSessionGenerateTokens,
-    ): SDKResponse {
+    fun generate_tokens_for_cookieless_session(body: EmbedCookielessSessionGenerateTokens): SDKResponse {
         return this.put<ByteArray>("/embed/cookieless_session/generate_tokens", mapOf(), body)
     }
 
@@ -911,9 +876,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PATCH /ldap_config -> ByteArray
      */
-    fun update_ldap_config(
-        body: WriteLDAPConfig,
-    ): SDKResponse {
+    fun update_ldap_config(body: WriteLDAPConfig): SDKResponse {
         return this.patch<ByteArray>("/ldap_config", mapOf(), body)
     }
 
@@ -943,9 +906,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PUT /ldap_config/test_connection -> ByteArray
      */
-    fun test_ldap_config_connection(
-        body: WriteLDAPConfig,
-    ): SDKResponse {
+    fun test_ldap_config_connection(body: WriteLDAPConfig): SDKResponse {
         return this.put<ByteArray>("/ldap_config/test_connection", mapOf(), body)
     }
 
@@ -977,9 +938,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PUT /ldap_config/test_auth -> ByteArray
      */
-    fun test_ldap_config_auth(
-        body: WriteLDAPConfig,
-    ): SDKResponse {
+    fun test_ldap_config_auth(body: WriteLDAPConfig): SDKResponse {
         return this.put<ByteArray>("/ldap_config/test_auth", mapOf(), body)
     }
 
@@ -1000,9 +959,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PUT /ldap_config/test_user_info -> ByteArray
      */
-    fun test_ldap_config_user_info(
-        body: WriteLDAPConfig,
-    ): SDKResponse {
+    fun test_ldap_config_user_info(body: WriteLDAPConfig): SDKResponse {
         return this.put<ByteArray>("/ldap_config/test_user_info", mapOf(), body)
     }
 
@@ -1023,9 +980,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PUT /ldap_config/test_user_auth -> ByteArray
      */
-    fun test_ldap_config_user_auth(
-        body: WriteLDAPConfig,
-    ): SDKResponse {
+    fun test_ldap_config_user_auth(body: WriteLDAPConfig): SDKResponse {
         return this.put<ByteArray>("/ldap_config/test_user_auth", mapOf(), body)
     }
 
@@ -1037,9 +992,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /mobile/device -> ByteArray
      */
-    fun register_mobile_device(
-        body: WriteMobileToken,
-    ): SDKResponse {
+    fun register_mobile_device(body: WriteMobileToken): SDKResponse {
         return this.post<ByteArray>("/mobile/device", mapOf(), body)
     }
 
@@ -1050,9 +1003,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PATCH /mobile/device/{device_id} -> ByteArray
      */
-    fun update_mobile_device_registration(
-        device_id: String,
-    ): SDKResponse {
+    fun update_mobile_device_registration(device_id: String): SDKResponse {
         val path_device_id = encodeParam(device_id)
         return this.patch<ByteArray>("/mobile/device/${path_device_id}", mapOf())
     }
@@ -1064,9 +1015,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /mobile/device/{device_id} -> ByteArray
      */
-    fun deregister_mobile_device(
-        device_id: String,
-    ): SDKResponse {
+    fun deregister_mobile_device(device_id: String): SDKResponse {
         val path_device_id = encodeParam(device_id)
         return this.delete<ByteArray>("/mobile/device/${path_device_id}", mapOf())
     }
@@ -1084,9 +1033,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /oauth_client_apps -> ByteArray
      */
-    @JvmOverloads fun all_oauth_client_apps(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun all_oauth_client_apps(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/oauth_client_apps",
             mapOf("fields" to fields),
@@ -1180,9 +1127,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /oauth_client_apps/{client_guid} -> ByteArray
      */
-    fun delete_oauth_client_app(
-        client_guid: String,
-    ): SDKResponse {
+    fun delete_oauth_client_app(client_guid: String): SDKResponse {
         val path_client_guid = encodeParam(client_guid)
         return this.delete<ByteArray>("/oauth_client_apps/${path_client_guid}", mapOf())
     }
@@ -1197,9 +1142,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /oauth_client_apps/{client_guid}/tokens -> ByteArray
      */
-    fun invalidate_tokens(
-        client_guid: String,
-    ): SDKResponse {
+    fun invalidate_tokens(client_guid: String): SDKResponse {
         val path_client_guid = encodeParam(client_guid)
         return this.delete<ByteArray>("/oauth_client_apps/${path_client_guid}/tokens", mapOf())
     }
@@ -1302,9 +1245,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PATCH /oidc_config -> ByteArray
      */
-    fun update_oidc_config(
-        body: WriteOIDCConfig,
-    ): SDKResponse {
+    fun update_oidc_config(body: WriteOIDCConfig): SDKResponse {
         return this.patch<ByteArray>("/oidc_config", mapOf(), body)
     }
 
@@ -1317,9 +1258,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /oidc_test_configs/{test_slug} -> ByteArray
      */
-    fun oidc_test_config(
-        test_slug: String,
-    ): SDKResponse {
+    fun oidc_test_config(test_slug: String): SDKResponse {
         val path_test_slug = encodeParam(test_slug)
         return this.get<ByteArray>("/oidc_test_configs/${path_test_slug}", mapOf())
     }
@@ -1333,9 +1272,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /oidc_test_configs/{test_slug} -> ByteArray
      */
-    fun delete_oidc_test_config(
-        test_slug: String,
-    ): SDKResponse {
+    fun delete_oidc_test_config(test_slug: String): SDKResponse {
         val path_test_slug = encodeParam(test_slug)
         return this.delete<ByteArray>("/oidc_test_configs/${path_test_slug}", mapOf())
     }
@@ -1349,9 +1286,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /oidc_test_configs -> ByteArray
      */
-    fun create_oidc_test_config(
-        body: WriteOIDCConfig,
-    ): SDKResponse {
+    fun create_oidc_test_config(body: WriteOIDCConfig): SDKResponse {
         return this.post<ByteArray>("/oidc_test_configs", mapOf(), body)
     }
 
@@ -1375,9 +1310,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PATCH /password_config -> ByteArray
      */
-    fun update_password_config(
-        body: WritePasswordConfig,
-    ): SDKResponse {
+    fun update_password_config(body: WritePasswordConfig): SDKResponse {
         return this.patch<ByteArray>("/password_config", mapOf(), body)
     }
 
@@ -1431,9 +1364,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PATCH /saml_config -> ByteArray
      */
-    fun update_saml_config(
-        body: WriteSamlConfig,
-    ): SDKResponse {
+    fun update_saml_config(body: WriteSamlConfig): SDKResponse {
         return this.patch<ByteArray>("/saml_config", mapOf(), body)
     }
 
@@ -1446,9 +1377,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /saml_test_configs/{test_slug} -> ByteArray
      */
-    fun saml_test_config(
-        test_slug: String,
-    ): SDKResponse {
+    fun saml_test_config(test_slug: String): SDKResponse {
         val path_test_slug = encodeParam(test_slug)
         return this.get<ByteArray>("/saml_test_configs/${path_test_slug}", mapOf())
     }
@@ -1462,9 +1391,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /saml_test_configs/{test_slug} -> ByteArray
      */
-    fun delete_saml_test_config(
-        test_slug: String,
-    ): SDKResponse {
+    fun delete_saml_test_config(test_slug: String): SDKResponse {
         val path_test_slug = encodeParam(test_slug)
         return this.delete<ByteArray>("/saml_test_configs/${path_test_slug}", mapOf())
     }
@@ -1478,9 +1405,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /saml_test_configs -> ByteArray
      */
-    fun create_saml_test_config(
-        body: WriteSamlConfig,
-    ): SDKResponse {
+    fun create_saml_test_config(body: WriteSamlConfig): SDKResponse {
         return this.post<ByteArray>("/saml_test_configs", mapOf(), body)
     }
 
@@ -1493,9 +1418,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /parse_saml_idp_metadata -> ByteArray
      */
-    fun parse_saml_idp_metadata(
-        body: String,
-    ): SDKResponse {
+    fun parse_saml_idp_metadata(body: String): SDKResponse {
         return this.post<ByteArray>("/parse_saml_idp_metadata", mapOf(), body)
     }
 
@@ -1510,9 +1433,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /fetch_and_parse_saml_idp_metadata -> ByteArray
      */
-    fun fetch_and_parse_saml_idp_metadata(
-        body: String,
-    ): SDKResponse {
+    fun fetch_and_parse_saml_idp_metadata(body: String): SDKResponse {
         return this.post<ByteArray>("/fetch_and_parse_saml_idp_metadata", mapOf(), body)
     }
 
@@ -1532,9 +1453,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PATCH /session_config -> ByteArray
      */
-    fun update_session_config(
-        body: WriteSessionConfig,
-    ): SDKResponse {
+    fun update_session_config(body: WriteSessionConfig): SDKResponse {
         return this.patch<ByteArray>("/session_config", mapOf(), body)
     }
 
@@ -1549,9 +1468,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /support_access/allowlist -> ByteArray
      */
-    @JvmOverloads fun get_support_access_allowlist_entries(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun get_support_access_allowlist_entries(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/support_access/allowlist",
             mapOf("fields" to fields),
@@ -1569,9 +1486,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /support_access/allowlist -> ByteArray
      */
-    fun add_support_access_allowlist_entries(
-        body: SupportAccessAddEntries,
-    ): SDKResponse {
+    fun add_support_access_allowlist_entries(body: SupportAccessAddEntries): SDKResponse {
         return this.post<ByteArray>("/support_access/allowlist", mapOf(), body)
     }
 
@@ -1586,9 +1501,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /support_access/allowlist/{entry_id} -> ByteArray
      */
-    fun delete_support_access_allowlist_entry(
-        entry_id: String,
-    ): SDKResponse {
+    fun delete_support_access_allowlist_entry(entry_id: String): SDKResponse {
         val path_entry_id = encodeParam(entry_id)
         return this.delete<ByteArray>("/support_access/allowlist/${path_entry_id}", mapOf())
     }
@@ -1604,9 +1517,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PUT /support_access/enable -> ByteArray
      */
-    fun enable_support_access(
-        body: SupportAccessEnable,
-    ): SDKResponse {
+    fun enable_support_access(body: SupportAccessEnable): SDKResponse {
         return this.put<ByteArray>("/support_access/enable", mapOf(), body)
     }
 
@@ -1643,9 +1554,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /user_login_lockouts -> ByteArray
      */
-    @JvmOverloads fun all_user_login_lockouts(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun all_user_login_lockouts(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/user_login_lockouts",
             mapOf("fields" to fields),
@@ -1707,9 +1616,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /user_login_lockout/{key} -> ByteArray
      */
-    fun delete_user_login_lockout(
-        key: String,
-    ): SDKResponse {
+    fun delete_user_login_lockout(key: String): SDKResponse {
         val path_key = encodeParam(key)
         return this.delete<ByteArray>("/user_login_lockout/${path_key}", mapOf())
     }
@@ -1752,9 +1659,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PATCH /workforce_config -> ByteArray
      */
-    fun update_workforce_config(
-        body: WriteWorkforceConfig,
-    ): SDKResponse {
+    fun update_workforce_config(body: WriteWorkforceConfig): SDKResponse {
         return this.patch<ByteArray>("/workforce_config", mapOf(), body)
     }
 
@@ -1767,9 +1672,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /workforce_test_configs/{test_slug} -> ByteArray
      */
-    fun workforce_test_config(
-        test_slug: String,
-    ): SDKResponse {
+    fun workforce_test_config(test_slug: String): SDKResponse {
         val path_test_slug = encodeParam(test_slug)
         return this.get<ByteArray>("/workforce_test_configs/${path_test_slug}", mapOf())
     }
@@ -1783,9 +1686,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /workforce_test_configs/{test_slug} -> ByteArray
      */
-    fun delete_workforce_test_config(
-        test_slug: String,
-    ): SDKResponse {
+    fun delete_workforce_test_config(test_slug: String): SDKResponse {
         val path_test_slug = encodeParam(test_slug)
         return this.delete<ByteArray>("/workforce_test_configs/${path_test_slug}", mapOf())
     }
@@ -1799,9 +1700,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /workforce_test_configs -> ByteArray
      */
-    fun create_workforce_test_config(
-        body: WriteWorkforceConfig,
-    ): SDKResponse {
+    fun create_workforce_test_config(body: WriteWorkforceConfig): SDKResponse {
         return this.post<ByteArray>("/workforce_test_configs", mapOf(), body)
     }
 
@@ -1816,9 +1715,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /boards -> ByteArray
      */
-    @JvmOverloads fun all_boards(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun all_boards(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/boards",
             mapOf("fields" to fields),
@@ -1970,9 +1867,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /boards/{board_id} -> ByteArray
      */
-    fun delete_board(
-        board_id: String,
-    ): SDKResponse {
+    fun delete_board(board_id: String): SDKResponse {
         val path_board_id = encodeParam(board_id)
         return this.delete<ByteArray>("/boards/${path_board_id}", mapOf())
     }
@@ -2068,9 +1963,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /board_items/{board_item_id} -> ByteArray
      */
-    fun delete_board_item(
-        board_item_id: String,
-    ): SDKResponse {
+    fun delete_board_item(board_item_id: String): SDKResponse {
         val path_board_item_id = encodeParam(board_item_id)
         return this.delete<ByteArray>("/board_items/${path_board_item_id}", mapOf())
     }
@@ -2163,9 +2056,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /board_sections/{board_section_id} -> ByteArray
      */
-    fun delete_board_section(
-        board_section_id: String,
-    ): SDKResponse {
+    fun delete_board_section(board_section_id: String): SDKResponse {
         val path_board_section_id = encodeParam(board_section_id)
         return this.delete<ByteArray>("/board_sections/${path_board_section_id}", mapOf())
     }
@@ -2188,9 +2079,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /color_collections -> ByteArray
      */
-    @JvmOverloads fun all_color_collections(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun all_color_collections(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/color_collections",
             mapOf("fields" to fields),
@@ -2212,9 +2101,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /color_collections -> ByteArray
      */
-    fun create_color_collection(
-        body: WriteColorCollection,
-    ): SDKResponse {
+    fun create_color_collection(body: WriteColorCollection): SDKResponse {
         return this.post<ByteArray>("/color_collections", mapOf(), body)
     }
 
@@ -2230,9 +2117,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /color_collections/custom -> ByteArray
      */
-    @JvmOverloads fun color_collections_custom(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun color_collections_custom(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/color_collections/custom",
             mapOf("fields" to fields),
@@ -2251,9 +2136,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /color_collections/standard -> ByteArray
      */
-    @JvmOverloads fun color_collections_standard(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun color_collections_standard(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/color_collections/standard",
             mapOf("fields" to fields),
@@ -2283,9 +2166,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PUT /color_collections/default -> ByteArray
      */
-    fun set_default_color_collection(
-        collection_id: String,
-    ): SDKResponse {
+    fun set_default_color_collection(collection_id: String): SDKResponse {
         return this.put<ByteArray>(
             "/color_collections/default",
             mapOf("collection_id" to collection_id),
@@ -2360,9 +2241,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /color_collections/{collection_id} -> ByteArray
      */
-    fun delete_color_collection(
-        collection_id: String,
-    ): SDKResponse {
+    fun delete_color_collection(collection_id: String): SDKResponse {
         val path_collection_id = encodeParam(collection_id)
         return this.delete<ByteArray>("/color_collections/${path_collection_id}", mapOf())
     }
@@ -2387,9 +2266,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PATCH /cloud_storage -> ByteArray
      */
-    fun update_cloud_storage_configuration(
-        body: WriteBackupConfiguration,
-    ): SDKResponse {
+    fun update_cloud_storage_configuration(body: WriteBackupConfiguration): SDKResponse {
         return this.patch<ByteArray>("/cloud_storage", mapOf(), body)
     }
 
@@ -2431,9 +2308,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PUT /custom_welcome_email_test -> ByteArray
      */
-    fun update_custom_welcome_email_test(
-        body: WelcomeEmailTest,
-    ): SDKResponse {
+    fun update_custom_welcome_email_test(body: WelcomeEmailTest): SDKResponse {
         return this.put<ByteArray>("/custom_welcome_email_test", mapOf(), body)
     }
 
@@ -2453,9 +2328,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PATCH /digest_emails_enabled -> ByteArray
      */
-    fun update_digest_emails_enabled(
-        body: DigestEmails,
-    ): SDKResponse {
+    fun update_digest_emails_enabled(body: DigestEmails): SDKResponse {
         return this.patch<ByteArray>("/digest_emails_enabled", mapOf(), body)
     }
 
@@ -2499,9 +2372,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PATCH /internal_help_resources_content -> ByteArray
      */
-    fun update_internal_help_resources_content(
-        body: WriteInternalHelpResourcesContent,
-    ): SDKResponse {
+    fun update_internal_help_resources_content(body: WriteInternalHelpResourcesContent): SDKResponse {
         return this.patch<ByteArray>("/internal_help_resources_content", mapOf(), body)
     }
 
@@ -2521,9 +2392,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PATCH /internal_help_resources -> ByteArray
      */
-    fun update_internal_help_resources(
-        body: WriteInternalHelpResources,
-    ): SDKResponse {
+    fun update_internal_help_resources(body: WriteInternalHelpResources): SDKResponse {
         return this.patch<ByteArray>("/internal_help_resources", mapOf(), body)
     }
 
@@ -2547,9 +2416,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /legacy_features/{legacy_feature_id} -> ByteArray
      */
-    fun legacy_feature(
-        legacy_feature_id: String,
-    ): SDKResponse {
+    fun legacy_feature(legacy_feature_id: String): SDKResponse {
         val path_legacy_feature_id = encodeParam(legacy_feature_id)
         return this.get<ByteArray>("/legacy_features/${path_legacy_feature_id}", mapOf())
     }
@@ -2628,9 +2495,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /setting -> ByteArray
      */
-    @JvmOverloads fun get_setting(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun get_setting(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/setting",
             mapOf("fields" to fields),
@@ -2700,9 +2565,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /smtp_settings -> ByteArray
      */
-    fun set_smtp_settings(
-        body: SmtpSettings,
-    ): SDKResponse {
+    fun set_smtp_settings(body: SmtpSettings): SDKResponse {
         return this.post<ByteArray>("/smtp_settings", mapOf(), body)
     }
 
@@ -2713,9 +2576,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /smtp_status -> ByteArray
      */
-    @JvmOverloads fun smtp_status(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun smtp_status(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/smtp_status",
             mapOf("fields" to fields),
@@ -2738,9 +2599,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /versions -> ByteArray
      */
-    @JvmOverloads fun versions(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun versions(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/versions",
             mapOf("fields" to fields),
@@ -2779,9 +2638,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      */
     @Deprecated(message = "Deprecated method")
     @JvmOverloads
-    fun whitelabel_configuration(
-        fields: String? = null,
-    ): SDKResponse {
+    fun whitelabel_configuration(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/whitelabel_configuration",
             mapOf("fields" to fields),
@@ -2798,9 +2655,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      * PUT /whitelabel_configuration -> ByteArray
      */
     @Deprecated(message = "Deprecated method")
-    fun update_whitelabel_configuration(
-        body: WriteWhitelabelConfiguration,
-    ): SDKResponse {
+    fun update_whitelabel_configuration(body: WriteWhitelabelConfiguration): SDKResponse {
         return this.put<ByteArray>("/whitelabel_configuration", mapOf(), body)
     }
 
@@ -2815,9 +2670,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /connections -> ByteArray
      */
-    @JvmOverloads fun all_connections(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun all_connections(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/connections",
             mapOf("fields" to fields),
@@ -2831,9 +2684,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /connections -> ByteArray
      */
-    fun create_connection(
-        body: WriteDBConnection,
-    ): SDKResponse {
+    fun create_connection(body: WriteDBConnection): SDKResponse {
         return this.post<ByteArray>("/connections", mapOf(), body)
     }
 
@@ -2879,9 +2730,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /connections/{connection_name} -> ByteArray
      */
-    fun delete_connection(
-        connection_name: String,
-    ): SDKResponse {
+    fun delete_connection(connection_name: String): SDKResponse {
         val path_connection_name = encodeParam(connection_name)
         return this.delete<ByteArray>("/connections/${path_connection_name}", mapOf())
     }
@@ -2962,9 +2811,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /dialect_info -> ByteArray
      */
-    @JvmOverloads fun all_dialect_infos(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun all_dialect_infos(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/dialect_info",
             mapOf("fields" to fields),
@@ -3003,9 +2850,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /external_oauth_applications -> ByteArray
      */
-    fun create_external_oauth_application(
-        body: WriteExternalOauthApplication,
-    ): SDKResponse {
+    fun create_external_oauth_application(body: WriteExternalOauthApplication): SDKResponse {
         return this.post<ByteArray>("/external_oauth_applications", mapOf(), body)
     }
 
@@ -3036,9 +2881,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /external_oauth_applications/{client_id} -> ByteArray
      */
-    fun delete_external_oauth_application(
-        client_id: String,
-    ): SDKResponse {
+    fun delete_external_oauth_application(client_id: String): SDKResponse {
         val path_client_id = encodeParam(client_id)
         return this.delete<ByteArray>("/external_oauth_applications/${path_client_id}", mapOf())
     }
@@ -3050,9 +2893,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /external_oauth_applications/user_state -> ByteArray
      */
-    fun create_oauth_application_user_state(
-        body: CreateOAuthApplicationUserStateRequest,
-    ): SDKResponse {
+    fun create_oauth_application_user_state(body: CreateOAuthApplicationUserStateRequest): SDKResponse {
         return this.post<ByteArray>("/external_oauth_applications/user_state", mapOf(), body)
     }
 
@@ -3063,9 +2904,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /ssh_servers -> ByteArray
      */
-    @JvmOverloads fun all_ssh_servers(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun all_ssh_servers(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/ssh_servers",
             mapOf("fields" to fields),
@@ -3079,9 +2918,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /ssh_servers -> ByteArray
      */
-    fun create_ssh_server(
-        body: WriteSshServer,
-    ): SDKResponse {
+    fun create_ssh_server(body: WriteSshServer): SDKResponse {
         return this.post<ByteArray>("/ssh_servers", mapOf(), body)
     }
 
@@ -3092,9 +2929,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /ssh_server/{ssh_server_id} -> ByteArray
      */
-    fun ssh_server(
-        ssh_server_id: String,
-    ): SDKResponse {
+    fun ssh_server(ssh_server_id: String): SDKResponse {
         val path_ssh_server_id = encodeParam(ssh_server_id)
         return this.get<ByteArray>("/ssh_server/${path_ssh_server_id}", mapOf())
     }
@@ -3122,9 +2957,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /ssh_server/{ssh_server_id} -> ByteArray
      */
-    fun delete_ssh_server(
-        ssh_server_id: String,
-    ): SDKResponse {
+    fun delete_ssh_server(ssh_server_id: String): SDKResponse {
         val path_ssh_server_id = encodeParam(ssh_server_id)
         return this.delete<ByteArray>("/ssh_server/${path_ssh_server_id}", mapOf())
     }
@@ -3136,9 +2969,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /ssh_server/{ssh_server_id}/test -> ByteArray
      */
-    fun test_ssh_server(
-        ssh_server_id: String,
-    ): SDKResponse {
+    fun test_ssh_server(ssh_server_id: String): SDKResponse {
         val path_ssh_server_id = encodeParam(ssh_server_id)
         return this.get<ByteArray>("/ssh_server/${path_ssh_server_id}/test", mapOf())
     }
@@ -3150,9 +2981,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /ssh_tunnels -> ByteArray
      */
-    @JvmOverloads fun all_ssh_tunnels(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun all_ssh_tunnels(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/ssh_tunnels",
             mapOf("fields" to fields),
@@ -3166,9 +2995,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /ssh_tunnels -> ByteArray
      */
-    fun create_ssh_tunnel(
-        body: WriteSshTunnel,
-    ): SDKResponse {
+    fun create_ssh_tunnel(body: WriteSshTunnel): SDKResponse {
         return this.post<ByteArray>("/ssh_tunnels", mapOf(), body)
     }
 
@@ -3179,9 +3006,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /ssh_tunnel/{ssh_tunnel_id} -> ByteArray
      */
-    fun ssh_tunnel(
-        ssh_tunnel_id: String,
-    ): SDKResponse {
+    fun ssh_tunnel(ssh_tunnel_id: String): SDKResponse {
         val path_ssh_tunnel_id = encodeParam(ssh_tunnel_id)
         return this.get<ByteArray>("/ssh_tunnel/${path_ssh_tunnel_id}", mapOf())
     }
@@ -3209,9 +3034,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /ssh_tunnel/{ssh_tunnel_id} -> ByteArray
      */
-    fun delete_ssh_tunnel(
-        ssh_tunnel_id: String,
-    ): SDKResponse {
+    fun delete_ssh_tunnel(ssh_tunnel_id: String): SDKResponse {
         val path_ssh_tunnel_id = encodeParam(ssh_tunnel_id)
         return this.delete<ByteArray>("/ssh_tunnel/${path_ssh_tunnel_id}", mapOf())
     }
@@ -3223,9 +3046,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /ssh_tunnel/{ssh_tunnel_id}/test -> ByteArray
      */
-    fun test_ssh_tunnel(
-        ssh_tunnel_id: String,
-    ): SDKResponse {
+    fun test_ssh_tunnel(ssh_tunnel_id: String): SDKResponse {
         val path_ssh_tunnel_id = encodeParam(ssh_tunnel_id)
         return this.get<ByteArray>("/ssh_tunnel/${path_ssh_tunnel_id}/test", mapOf())
     }
@@ -3250,9 +3071,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /user_db_connections -> ByteArray
      */
-    @JvmOverloads fun all_user_db_connections(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun all_user_db_connections(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/user_db_connections",
             mapOf("fields" to fields),
@@ -3286,9 +3105,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /user_db_connections/{user_db_connection_id} -> ByteArray
      */
-    fun delete_user_db_connection(
-        user_db_connection_id: String,
-    ): SDKResponse {
+    fun delete_user_db_connection(user_db_connection_id: String): SDKResponse {
         val path_user_db_connection_id = encodeParam(user_db_connection_id)
         return this.delete<ByteArray>("/user_db_connections/${path_user_db_connection_id}", mapOf())
     }
@@ -3398,9 +3215,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /content_favorite/{content_favorite_id} -> ByteArray
      */
-    fun delete_content_favorite(
-        content_favorite_id: String,
-    ): SDKResponse {
+    fun delete_content_favorite(content_favorite_id: String): SDKResponse {
         val path_content_favorite_id = encodeParam(content_favorite_id)
         return this.delete<ByteArray>("/content_favorite/${path_content_favorite_id}", mapOf())
     }
@@ -3412,9 +3227,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /content_favorite -> ByteArray
      */
-    fun create_content_favorite(
-        body: WriteContentFavorite,
-    ): SDKResponse {
+    fun create_content_favorite(body: WriteContentFavorite): SDKResponse {
         return this.post<ByteArray>("/content_favorite", mapOf(), body)
     }
 
@@ -3537,9 +3350,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /content_metadata_access/{content_metadata_access_id} -> ByteArray
      */
-    fun delete_content_metadata_access(
-        content_metadata_access_id: String,
-    ): SDKResponse {
+    fun delete_content_metadata_access(content_metadata_access_id: String): SDKResponse {
         val path_content_metadata_access_id = encodeParam(content_metadata_access_id)
         return this.delete<ByteArray>("/content_metadata_access/${path_content_metadata_access_id}", mapOf())
     }
@@ -3968,9 +3779,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /agents/lookml/{agent_id} -> ByteArray
      */
-    fun agent_lookml(
-        agent_id: String,
-    ): SDKResponse {
+    fun agent_lookml(agent_id: String): SDKResponse {
         val path_agent_id = encodeParam(agent_id)
         return this.get<ByteArray>("/agents/lookml/${path_agent_id}", mapOf())
     }
@@ -4279,9 +4088,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /conversational_analytics/chat -> ByteArray
      */
-    fun conversational_analytics_chat(
-        body: ConversationalAnalyticsChatRequest,
-    ): SDKResponse {
+    fun conversational_analytics_chat(body: ConversationalAnalyticsChatRequest): SDKResponse {
         return this.post<ByteArray>("/conversational_analytics/chat", mapOf(), body)
     }
 
@@ -4294,9 +4101,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /golden_queries -> ByteArray
      */
-    fun create_golden_query(
-        body: WriteGoldenQuery,
-    ): SDKResponse {
+    fun create_golden_query(body: WriteGoldenQuery): SDKResponse {
         return this.post<ByteArray>("/golden_queries", mapOf(), body)
     }
 
@@ -4327,9 +4132,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /golden_queries/{golden_query_id} -> ByteArray
      */
-    fun delete_golden_query(
-        golden_query_id: Long,
-    ): SDKResponse {
+    fun delete_golden_query(golden_query_id: Long): SDKResponse {
         val path_golden_query_id = encodeParam(golden_query_id)
         return this.delete<ByteArray>("/golden_queries/${path_golden_query_id}", mapOf())
     }
@@ -4351,9 +4154,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /dashboards -> ByteArray
      */
-    @JvmOverloads fun all_dashboards(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun all_dashboards(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/dashboards",
             mapOf("fields" to fields),
@@ -4380,9 +4181,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /dashboards -> ByteArray
      */
-    fun create_dashboard(
-        body: WriteDashboard,
-    ): SDKResponse {
+    fun create_dashboard(body: WriteDashboard): SDKResponse {
         return this.post<ByteArray>("/dashboards", mapOf(), body)
     }
 
@@ -4623,9 +4422,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /dashboards/{dashboard_id} -> ByteArray
      */
-    fun delete_dashboard(
-        dashboard_id: String,
-    ): SDKResponse {
+    fun delete_dashboard(dashboard_id: String): SDKResponse {
         val path_dashboard_id = encodeParam(dashboard_id)
         return this.delete<ByteArray>("/dashboards/${path_dashboard_id}", mapOf())
     }
@@ -4660,9 +4457,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /dashboards/aggregate_table_lookml/{dashboard_id} -> ByteArray
      */
-    fun dashboard_aggregate_table_lookml(
-        dashboard_id: String,
-    ): SDKResponse {
+    fun dashboard_aggregate_table_lookml(dashboard_id: String): SDKResponse {
         val path_dashboard_id = encodeParam(dashboard_id)
         return this.get<ByteArray>("/dashboards/aggregate_table_lookml/${path_dashboard_id}", mapOf())
     }
@@ -4743,9 +4538,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /dashboards/lookml/{dashboard_id} -> ByteArray
      */
-    fun dashboard_lookml(
-        dashboard_id: String,
-    ): SDKResponse {
+    fun dashboard_lookml(dashboard_id: String): SDKResponse {
         val path_dashboard_id = encodeParam(dashboard_id)
         return this.get<ByteArray>("/dashboards/lookml/${path_dashboard_id}", mapOf())
     }
@@ -4800,9 +4593,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /dashboards/lookml -> ByteArray
      */
-    fun import_dashboard_from_lookml(
-        body: WriteDashboardLookml,
-    ): SDKResponse {
+    fun import_dashboard_from_lookml(body: WriteDashboardLookml): SDKResponse {
         return this.post<ByteArray>("/dashboards/lookml", mapOf(), body)
     }
 
@@ -4813,9 +4604,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /dashboards/from_lookml -> ByteArray
      */
-    fun create_dashboard_from_lookml(
-        body: WriteDashboardLookml,
-    ): SDKResponse {
+    fun create_dashboard_from_lookml(body: WriteDashboardLookml): SDKResponse {
         return this.post<ByteArray>("/dashboards/from_lookml", mapOf(), body)
     }
 
@@ -4985,9 +4774,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /dashboard_elements/{dashboard_element_id} -> ByteArray
      */
-    fun delete_dashboard_element(
-        dashboard_element_id: String,
-    ): SDKResponse {
+    fun delete_dashboard_element(dashboard_element_id: String): SDKResponse {
         val path_dashboard_element_id = encodeParam(dashboard_element_id)
         return this.delete<ByteArray>("/dashboard_elements/${path_dashboard_element_id}", mapOf())
     }
@@ -5083,9 +4870,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /dashboard_filters/{dashboard_filter_id} -> ByteArray
      */
-    fun delete_dashboard_filter(
-        dashboard_filter_id: String,
-    ): SDKResponse {
+    fun delete_dashboard_filter(dashboard_filter_id: String): SDKResponse {
         val path_dashboard_filter_id = encodeParam(dashboard_filter_id)
         return this.delete<ByteArray>("/dashboard_filters/${path_dashboard_filter_id}", mapOf())
     }
@@ -5236,9 +5021,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /dashboard_layouts/{dashboard_layout_id} -> ByteArray
      */
-    fun delete_dashboard_layout(
-        dashboard_layout_id: String,
-    ): SDKResponse {
+    fun delete_dashboard_layout(dashboard_layout_id: String): SDKResponse {
         val path_dashboard_layout_id = encodeParam(dashboard_layout_id)
         return this.delete<ByteArray>("/dashboard_layouts/${path_dashboard_layout_id}", mapOf())
     }
@@ -5289,9 +5072,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /dashboard_filter_state/{guid} -> ByteArray
      */
-    fun dashboard_filter_state(
-        guid: String,
-    ): SDKResponse {
+    fun dashboard_filter_state(guid: String): SDKResponse {
         val path_guid = encodeParam(guid)
         return this.get<ByteArray>("/dashboard_filter_state/${path_guid}", mapOf())
     }
@@ -5304,9 +5085,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /dashboard_filter_state -> ByteArray
      */
-    fun create_dashboard_filter_state(
-        body: String,
-    ): SDKResponse {
+    fun create_dashboard_filter_state(body: String): SDKResponse {
         return this.post<ByteArray>("/dashboard_filter_state", mapOf(), body)
     }
 
@@ -5320,9 +5099,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /dashboard_filter_state/{guid}/bookmark -> ByteArray
      */
-    fun delete_dashboard_filter_state_bookmark(
-        guid: String,
-    ): SDKResponse {
+    fun delete_dashboard_filter_state_bookmark(guid: String): SDKResponse {
         val path_guid = encodeParam(guid)
         return this.delete<ByteArray>("/dashboard_filter_state/${path_guid}/bookmark", mapOf())
     }
@@ -5338,9 +5115,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /data_actions -> ByteArray
      */
-    fun perform_data_action(
-        body: DataActionRequest,
-    ): SDKResponse {
+    fun perform_data_action(body: DataActionRequest): SDKResponse {
         return this.post<ByteArray>("/data_actions", mapOf(), body)
     }
 
@@ -5351,9 +5126,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /data_actions/form -> ByteArray
      */
-    fun fetch_remote_data_action_form(
-        body: Map<String, Any>,
-    ): SDKResponse {
+    fun fetch_remote_data_action_form(body: Map<String, Any>): SDKResponse {
         return this.post<ByteArray>("/data_actions/form", mapOf(), body)
     }
 
@@ -5377,9 +5150,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /datagroups/{datagroup_id} -> ByteArray
      */
-    fun datagroup(
-        datagroup_id: String,
-    ): SDKResponse {
+    fun datagroup(datagroup_id: String): SDKResponse {
         val path_datagroup_id = encodeParam(datagroup_id)
         return this.get<ByteArray>("/datagroups/${path_datagroup_id}", mapOf())
     }
@@ -5507,9 +5278,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /derived_table/{materialization_id}/status -> ByteArray
      */
-    fun check_pdt_build(
-        materialization_id: String,
-    ): SDKResponse {
+    fun check_pdt_build(materialization_id: String): SDKResponse {
         val path_materialization_id = encodeParam(materialization_id)
         return this.get<ByteArray>("/derived_table/${path_materialization_id}/status", mapOf())
     }
@@ -5634,9 +5403,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /folders/{folder_id} -> ByteArray
      */
-    fun delete_folder(
-        folder_id: String,
-    ): SDKResponse {
+    fun delete_folder(folder_id: String): SDKResponse {
         val path_folder_id = encodeParam(folder_id)
         return this.delete<ByteArray>("/folders/${path_folder_id}", mapOf())
     }
@@ -5650,9 +5417,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /folders -> ByteArray
      */
-    @JvmOverloads fun all_folders(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun all_folders(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/folders",
             mapOf("fields" to fields),
@@ -5669,9 +5434,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /folders -> ByteArray
      */
-    fun create_folder(
-        body: CreateFolder,
-    ): SDKResponse {
+    fun create_folder(body: CreateFolder): SDKResponse {
         return this.post<ByteArray>("/folders", mapOf(), body)
     }
 
@@ -6133,9 +5896,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /groups/{group_id} -> ByteArray
      */
-    fun delete_group(
-        group_id: String,
-    ): SDKResponse {
+    fun delete_group(group_id: String): SDKResponse {
         val path_group_id = encodeParam(group_id)
         return this.delete<ByteArray>("/groups/${path_group_id}", mapOf())
     }
@@ -6310,9 +6071,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /primary_homepage_sections -> ByteArray
      */
-    @JvmOverloads fun all_primary_homepage_sections(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun all_primary_homepage_sections(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/primary_homepage_sections",
             mapOf("fields" to fields),
@@ -6330,9 +6089,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /integration_hubs -> ByteArray
      */
-    @JvmOverloads fun all_integration_hubs(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun all_integration_hubs(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/integration_hubs",
             mapOf("fields" to fields),
@@ -6410,9 +6167,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /integration_hubs/{integration_hub_id} -> ByteArray
      */
-    fun delete_integration_hub(
-        integration_hub_id: String,
-    ): SDKResponse {
+    fun delete_integration_hub(integration_hub_id: String): SDKResponse {
         val path_integration_hub_id = encodeParam(integration_hub_id)
         return this.delete<ByteArray>("/integration_hubs/${path_integration_hub_id}", mapOf())
     }
@@ -6443,9 +6198,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /integration_hubs/{integration_hub_id}/accept_legal_agreement -> ByteArray
      */
-    fun accept_integration_hub_legal_agreement(
-        integration_hub_id: String,
-    ): SDKResponse {
+    fun accept_integration_hub_legal_agreement(integration_hub_id: String): SDKResponse {
         val path_integration_hub_id = encodeParam(integration_hub_id)
         return this.post<ByteArray>("/integration_hubs/${path_integration_hub_id}/accept_legal_agreement", mapOf())
     }
@@ -6535,9 +6288,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /integrations/{integration_id}/test -> ByteArray
      */
-    fun test_integration(
-        integration_id: String,
-    ): SDKResponse {
+    fun test_integration(integration_id: String): SDKResponse {
         val path_integration_id = encodeParam(integration_id)
         return this.post<ByteArray>("/integrations/${path_integration_id}/test", mapOf())
     }
@@ -6562,9 +6313,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /internal/kda/analyze -> ByteArray
      */
-    fun run_key_driver_analysis(
-        body: KdaRequestPayload,
-    ): SDKResponse {
+    fun run_key_driver_analysis(body: KdaRequestPayload): SDKResponse {
         return this.post<ByteArray>("/internal/kda/analyze", mapOf(), body)
     }
 
@@ -6585,9 +6334,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /looks -> ByteArray
      */
-    @JvmOverloads fun all_looks(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun all_looks(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/looks",
             mapOf("fields" to fields),
@@ -6789,9 +6536,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /looks/{look_id} -> ByteArray
      */
-    fun delete_look(
-        look_id: String,
-    ): SDKResponse {
+    fun delete_look(look_id: String): SDKResponse {
         val path_look_id = encodeParam(look_id)
         return this.delete<ByteArray>("/looks/${path_look_id}", mapOf())
     }
@@ -6987,9 +6732,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /lookml_models -> ByteArray
      */
-    fun create_lookml_model(
-        body: WriteLookmlModel,
-    ): SDKResponse {
+    fun create_lookml_model(body: WriteLookmlModel): SDKResponse {
         return this.post<ByteArray>("/lookml_models", mapOf(), body)
     }
 
@@ -7035,9 +6778,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /lookml_models/{lookml_model_name} -> ByteArray
      */
-    fun delete_lookml_model(
-        lookml_model_name: String,
-    ): SDKResponse {
+    fun delete_lookml_model(lookml_model_name: String): SDKResponse {
         val path_lookml_model_name = encodeParam(lookml_model_name)
         return this.delete<ByteArray>("/lookml_models/${path_lookml_model_name}", mapOf())
     }
@@ -7128,9 +6869,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /models/{model_name} -> ByteArray
      */
-    fun get_model(
-        model_name: String,
-    ): SDKResponse {
+    fun get_model(model_name: String): SDKResponse {
         val path_model_name = encodeParam(model_name)
         return this.get<ByteArray>("/models/${path_model_name}", mapOf())
     }
@@ -7150,9 +6889,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /connections/{connection_name}/databases -> ByteArray
      */
-    fun connection_databases(
-        connection_name: String,
-    ): SDKResponse {
+    fun connection_databases(connection_name: String): SDKResponse {
         val path_connection_name = encodeParam(connection_name)
         return this.get<ByteArray>("/connections/${path_connection_name}/databases", mapOf())
     }
@@ -7620,9 +7357,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /projects/{project_id}/git_branches -> ByteArray
      */
-    fun all_git_branches(
-        project_id: String,
-    ): SDKResponse {
+    fun all_git_branches(project_id: String): SDKResponse {
         val path_project_id = encodeParam(project_id)
         return this.get<ByteArray>("/projects/${path_project_id}/git_branches", mapOf())
     }
@@ -7636,9 +7371,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /projects/{project_id}/git_branch -> ByteArray
      */
-    fun git_branch(
-        project_id: String,
-    ): SDKResponse {
+    fun git_branch(project_id: String): SDKResponse {
         val path_project_id = encodeParam(project_id)
         return this.get<ByteArray>("/projects/${path_project_id}/git_branch", mapOf())
     }
@@ -7825,9 +7558,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /projects/{project_id}/deploy_to_production -> ByteArray
      */
-    fun deploy_to_production(
-        project_id: String,
-    ): SDKResponse {
+    fun deploy_to_production(project_id: String): SDKResponse {
         val path_project_id = encodeParam(project_id)
         return this.post<ByteArray>("/projects/${path_project_id}/deploy_to_production", mapOf())
     }
@@ -7841,9 +7572,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /projects/{project_id}/reset_to_production -> ByteArray
      */
-    fun reset_project_to_production(
-        project_id: String,
-    ): SDKResponse {
+    fun reset_project_to_production(project_id: String): SDKResponse {
         val path_project_id = encodeParam(project_id)
         return this.post<ByteArray>("/projects/${path_project_id}/reset_to_production", mapOf())
     }
@@ -7857,9 +7586,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /projects/{project_id}/reset_to_remote -> ByteArray
      */
-    fun reset_project_to_remote(
-        project_id: String,
-    ): SDKResponse {
+    fun reset_project_to_remote(project_id: String): SDKResponse {
         val path_project_id = encodeParam(project_id)
         return this.post<ByteArray>("/projects/${path_project_id}/reset_to_remote", mapOf())
     }
@@ -7872,9 +7599,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /projects/{project_id}/pull_from_production -> ByteArray
      */
-    fun pull_project_from_production(
-        project_id: String,
-    ): SDKResponse {
+    fun pull_project_from_production(project_id: String): SDKResponse {
         val path_project_id = encodeParam(project_id)
         return this.post<ByteArray>("/projects/${path_project_id}/pull_from_production", mapOf())
     }
@@ -7887,9 +7612,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /projects/{project_id}/pull_from_remote -> ByteArray
      */
-    fun pull_project_from_remote(
-        project_id: String,
-    ): SDKResponse {
+    fun pull_project_from_remote(project_id: String): SDKResponse {
         val path_project_id = encodeParam(project_id)
         return this.post<ByteArray>("/projects/${path_project_id}/pull_from_remote", mapOf())
     }
@@ -7903,9 +7626,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /projects -> ByteArray
      */
-    @JvmOverloads fun all_projects(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun all_projects(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/projects",
             mapOf("fields" to fields),
@@ -7925,9 +7646,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /projects -> ByteArray
      */
-    fun create_project(
-        body: WriteProject,
-    ): SDKResponse {
+    fun create_project(body: WriteProject): SDKResponse {
         return this.post<ByteArray>("/projects", mapOf(), body)
     }
 
@@ -8008,9 +7727,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /projects/{project_id}/manifest -> ByteArray
      */
-    fun manifest(
-        project_id: String,
-    ): SDKResponse {
+    fun manifest(project_id: String): SDKResponse {
         val path_project_id = encodeParam(project_id)
         return this.get<ByteArray>("/projects/${path_project_id}/manifest", mapOf())
     }
@@ -8024,9 +7741,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /projects/{project_id}/git/deploy_key -> ByteArray
      */
-    fun git_deploy_key(
-        project_id: String,
-    ): SDKResponse {
+    fun git_deploy_key(project_id: String): SDKResponse {
         val path_project_id = encodeParam(project_id)
         return this.get<ByteArray>("/projects/${path_project_id}/git/deploy_key", mapOf())
     }
@@ -8046,9 +7761,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /projects/{project_id}/git/deploy_key -> ByteArray
      */
-    fun create_git_deploy_key(
-        project_id: String,
-    ): SDKResponse {
+    fun create_git_deploy_key(project_id: String): SDKResponse {
         val path_project_id = encodeParam(project_id)
         return this.post<ByteArray>("/projects/${path_project_id}/git/deploy_key", mapOf())
     }
@@ -8373,9 +8086,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /projects/{root_project_id}/credentials -> ByteArray
      */
-    fun get_all_repository_credentials(
-        root_project_id: String,
-    ): SDKResponse {
+    fun get_all_repository_credentials(root_project_id: String): SDKResponse {
         val path_root_project_id = encodeParam(root_project_id)
         return this.get<ByteArray>("/projects/${path_root_project_id}/credentials", mapOf())
     }
@@ -8455,9 +8166,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /query_tasks/multi_results -> ByteArray
      */
-    fun query_task_multi_results(
-        query_task_ids: DelimArray<String>,
-    ): SDKResponse {
+    fun query_task_multi_results(query_task_ids: DelimArray<String>): SDKResponse {
         return this.get<ByteArray>(
             "/query_tasks/multi_results",
             mapOf("query_task_ids" to query_task_ids),
@@ -8518,9 +8227,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /query_tasks/{query_task_id}/results -> ByteArray
      */
-    fun query_task_results(
-        query_task_id: String,
-    ): SDKResponse {
+    fun query_task_results(query_task_id: String): SDKResponse {
         val path_query_task_id = encodeParam(query_task_id)
         return this.get<ByteArray>("/query_tasks/${path_query_task_id}/results", mapOf())
     }
@@ -8962,9 +8669,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /running_queries/{query_task_id} -> ByteArray
      */
-    fun kill_query(
-        query_task_id: String,
-    ): SDKResponse {
+    fun kill_query(query_task_id: String): SDKResponse {
         val path_query_task_id = encodeParam(query_task_id)
         return this.delete<ByteArray>("/running_queries/${path_query_task_id}", mapOf())
     }
@@ -8978,9 +8683,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /sql_queries -> ByteArray
      */
-    fun create_sql_query(
-        body: SqlQueryCreate,
-    ): SDKResponse {
+    fun create_sql_query(body: SqlQueryCreate): SDKResponse {
         return this.post<ByteArray>("/sql_queries", mapOf(), body)
     }
 
@@ -8991,9 +8694,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /sql_queries/{slug} -> ByteArray
      */
-    fun sql_query(
-        slug: String,
-    ): SDKResponse {
+    fun sql_query(slug: String): SDKResponse {
         val path_slug = encodeParam(slug)
         return this.get<ByteArray>("/sql_queries/${path_slug}", mapOf())
     }
@@ -9189,9 +8890,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * **Note**: Binary content is returned by this method.
      */
-    fun render_task_results(
-        render_task_id: String,
-    ): SDKResponse {
+    fun render_task_results(render_task_id: String): SDKResponse {
         val path_render_task_id = encodeParam(render_task_id)
         return this.get<ByteArray>("/render_tasks/${path_render_task_id}/results", mapOf())
     }
@@ -9411,9 +9110,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /model_sets/{model_set_id} -> ByteArray
      */
-    fun delete_model_set(
-        model_set_id: String,
-    ): SDKResponse {
+    fun delete_model_set(model_set_id: String): SDKResponse {
         val path_model_set_id = encodeParam(model_set_id)
         return this.delete<ByteArray>("/model_sets/${path_model_set_id}", mapOf())
     }
@@ -9425,9 +9122,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /model_sets -> ByteArray
      */
-    @JvmOverloads fun all_model_sets(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun all_model_sets(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/model_sets",
             mapOf("fields" to fields),
@@ -9441,9 +9136,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /model_sets -> ByteArray
      */
-    fun create_model_set(
-        body: WriteModelSet,
-    ): SDKResponse {
+    fun create_model_set(body: WriteModelSet): SDKResponse {
         return this.post<ByteArray>("/model_sets", mapOf(), body)
     }
 
@@ -9565,9 +9258,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /permission_sets/{permission_set_id} -> ByteArray
      */
-    fun delete_permission_set(
-        permission_set_id: String,
-    ): SDKResponse {
+    fun delete_permission_set(permission_set_id: String): SDKResponse {
         val path_permission_set_id = encodeParam(permission_set_id)
         return this.delete<ByteArray>("/permission_sets/${path_permission_set_id}", mapOf())
     }
@@ -9579,9 +9270,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /permission_sets -> ByteArray
      */
-    @JvmOverloads fun all_permission_sets(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun all_permission_sets(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/permission_sets",
             mapOf("fields" to fields),
@@ -9596,9 +9285,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /permission_sets -> ByteArray
      */
-    fun create_permission_set(
-        body: WritePermissionSet,
-    ): SDKResponse {
+    fun create_permission_set(body: WritePermissionSet): SDKResponse {
         return this.post<ByteArray>("/permission_sets", mapOf(), body)
     }
 
@@ -9633,9 +9320,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /roles -> ByteArray
      */
-    fun create_role(
-        body: WriteRole,
-    ): SDKResponse {
+    fun create_role(body: WriteRole): SDKResponse {
         return this.post<ByteArray>("/roles", mapOf(), body)
     }
 
@@ -9777,9 +9462,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /roles/{role_id} -> ByteArray
      */
-    fun role(
-        role_id: String,
-    ): SDKResponse {
+    fun role(role_id: String): SDKResponse {
         val path_role_id = encodeParam(role_id)
         return this.get<ByteArray>("/roles/${path_role_id}", mapOf())
     }
@@ -9807,9 +9490,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /roles/{role_id} -> ByteArray
      */
-    fun delete_role(
-        role_id: String,
-    ): SDKResponse {
+    fun delete_role(role_id: String): SDKResponse {
         val path_role_id = encodeParam(role_id)
         return this.delete<ByteArray>("/roles/${path_role_id}", mapOf())
     }
@@ -10005,9 +9686,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /scheduled_plans/{scheduled_plan_id} -> ByteArray
      */
-    fun delete_scheduled_plan(
-        scheduled_plan_id: String,
-    ): SDKResponse {
+    fun delete_scheduled_plan(scheduled_plan_id: String): SDKResponse {
         val path_scheduled_plan_id = encodeParam(scheduled_plan_id)
         return this.delete<ByteArray>("/scheduled_plans/${path_scheduled_plan_id}", mapOf())
     }
@@ -10110,9 +9789,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /scheduled_plans -> ByteArray
      */
-    fun create_scheduled_plan(
-        body: WriteScheduledPlan,
-    ): SDKResponse {
+    fun create_scheduled_plan(body: WriteScheduledPlan): SDKResponse {
         return this.post<ByteArray>("/scheduled_plans", mapOf(), body)
     }
 
@@ -10159,9 +9836,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /scheduled_plans/run_once -> ByteArray
      */
-    fun scheduled_plan_run_once(
-        body: WriteScheduledPlan,
-    ): SDKResponse {
+    fun scheduled_plan_run_once(body: WriteScheduledPlan): SDKResponse {
         return this.post<ByteArray>("/scheduled_plans/run_once", mapOf(), body)
     }
 
@@ -10437,9 +10112,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /self_service_models/allowed_connections -> ByteArray
      */
-    @JvmOverloads fun get_self_service_model_allowed_connections(
-        google_sheets: Boolean? = null,
-    ): SDKResponse {
+    @JvmOverloads fun get_self_service_model_allowed_connections(google_sheets: Boolean? = null): SDKResponse {
         return this.get<ByteArray>(
             "/self_service_models/allowed_connections",
             mapOf("google_sheets" to google_sheets),
@@ -10453,9 +10126,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /self_service_models/{model_name}/lookml -> ByteArray
      */
-    fun get_self_service_model_lookml(
-        model_name: String,
-    ): SDKResponse {
+    fun get_self_service_model_lookml(model_name: String): SDKResponse {
         val path_model_name = encodeParam(model_name)
         return this.get<ByteArray>("/self_service_models/${path_model_name}/lookml", mapOf())
     }
@@ -10517,9 +10188,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * PATCH /session -> ByteArray
      */
-    fun update_session(
-        body: WriteApiSession,
-    ): SDKResponse {
+    fun update_session(body: WriteApiSession): SDKResponse {
         return this.patch<ByteArray>("/session", mapOf(), body)
     }
 
@@ -10534,9 +10203,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /sql_interface_queries/metadata -> ByteArray
      */
-    @JvmOverloads fun sql_interface_metadata(
-        avatica_request: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun sql_interface_metadata(avatica_request: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/sql_interface_queries/metadata",
             mapOf("avatica_request" to avatica_request),
@@ -10584,9 +10251,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /sql_interface_queries -> ByteArray
      */
-    fun create_sql_interface_query(
-        body: WriteSqlInterfaceQueryCreate,
-    ): SDKResponse {
+    fun create_sql_interface_query(body: WriteSqlInterfaceQueryCreate): SDKResponse {
         return this.post<ByteArray>("/sql_interface_queries", mapOf(), body)
     }
 
@@ -10607,9 +10272,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /themes -> ByteArray
      */
-    @JvmOverloads fun all_themes(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun all_themes(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/themes",
             mapOf("fields" to fields),
@@ -10637,9 +10300,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /themes -> ByteArray
      */
-    fun create_theme(
-        body: WriteTheme,
-    ): SDKResponse {
+    fun create_theme(body: WriteTheme): SDKResponse {
         return this.post<ByteArray>("/themes", mapOf(), body)
     }
 
@@ -10742,9 +10403,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      */
     @Deprecated(message = "Deprecated method")
     @JvmOverloads
-    fun default_theme(
-        ts: Date? = null,
-    ): SDKResponse {
+    fun default_theme(ts: Date? = null): SDKResponse {
         return this.get<ByteArray>(
             "/themes/default",
             mapOf("ts" to ts),
@@ -10771,9 +10430,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      * PUT /themes/default -> ByteArray
      */
     @Deprecated(message = "Deprecated method")
-    fun set_default_theme(
-        name: String,
-    ): SDKResponse {
+    fun set_default_theme(name: String): SDKResponse {
         return this.put<ByteArray>(
             "/themes/default",
             mapOf("name" to name),
@@ -10914,9 +10571,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /themes/validate -> ByteArray
      */
-    fun validate_theme(
-        body: WriteTheme,
-    ): SDKResponse {
+    fun validate_theme(body: WriteTheme): SDKResponse {
         return this.post<ByteArray>("/themes/validate", mapOf(), body)
     }
 
@@ -10976,9 +10631,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /themes/{theme_id} -> ByteArray
      */
-    fun delete_theme(
-        theme_id: String,
-    ): SDKResponse {
+    fun delete_theme(theme_id: String): SDKResponse {
         val path_theme_id = encodeParam(theme_id)
         return this.delete<ByteArray>("/themes/${path_theme_id}", mapOf())
     }
@@ -11130,9 +10783,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /users/{user_id}/credentials_email -> ByteArray
      */
-    fun delete_user_credentials_email(
-        user_id: String,
-    ): SDKResponse {
+    fun delete_user_credentials_email(user_id: String): SDKResponse {
         val path_user_id = encodeParam(user_id)
         return this.delete<ByteArray>("/users/${path_user_id}/credentials_email", mapOf())
     }
@@ -11224,9 +10875,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /users/{user_id}/credentials_google -> ByteArray
      */
-    fun delete_user_credentials_google(
-        user_id: String,
-    ): SDKResponse {
+    fun delete_user_credentials_google(user_id: String): SDKResponse {
         val path_user_id = encodeParam(user_id)
         return this.delete<ByteArray>("/users/${path_user_id}/credentials_google", mapOf())
     }
@@ -11261,9 +10910,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /users/{user_id}/credentials_looker_openid -> ByteArray
      */
-    fun delete_user_credentials_looker_openid(
-        user_id: String,
-    ): SDKResponse {
+    fun delete_user_credentials_looker_openid(user_id: String): SDKResponse {
         val path_user_id = encodeParam(user_id)
         return this.delete<ByteArray>("/users/${path_user_id}/credentials_looker_openid", mapOf())
     }
@@ -11294,9 +10941,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /users/{user_id}/credentials_oidc -> ByteArray
      */
-    fun delete_user_credentials_oidc(
-        user_id: String,
-    ): SDKResponse {
+    fun delete_user_credentials_oidc(user_id: String): SDKResponse {
         val path_user_id = encodeParam(user_id)
         return this.delete<ByteArray>("/users/${path_user_id}/credentials_oidc", mapOf())
     }
@@ -11327,9 +10972,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /users/{user_id}/credentials_saml -> ByteArray
      */
-    fun delete_user_credentials_saml(
-        user_id: String,
-    ): SDKResponse {
+    fun delete_user_credentials_saml(user_id: String): SDKResponse {
         val path_user_id = encodeParam(user_id)
         return this.delete<ByteArray>("/users/${path_user_id}/credentials_saml", mapOf())
     }
@@ -11388,9 +11031,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /users/{user_id}/credentials_totp -> ByteArray
      */
-    fun delete_user_credentials_totp(
-        user_id: String,
-    ): SDKResponse {
+    fun delete_user_credentials_totp(user_id: String): SDKResponse {
         val path_user_id = encodeParam(user_id)
         return this.delete<ByteArray>("/users/${path_user_id}/credentials_totp", mapOf())
     }
@@ -11402,9 +11043,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /user -> ByteArray
      */
-    @JvmOverloads fun me(
-        fields: String? = null,
-    ): SDKResponse {
+    @JvmOverloads fun me(fields: String? = null): SDKResponse {
         return this.get<ByteArray>(
             "/user",
             mapOf("fields" to fields),
@@ -11692,9 +11331,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /users/{user_id} -> ByteArray
      */
-    fun delete_user(
-        user_id: String,
-    ): SDKResponse {
+    fun delete_user(user_id: String): SDKResponse {
         val path_user_id = encodeParam(user_id)
         return this.delete<ByteArray>("/users/${path_user_id}", mapOf())
     }
@@ -11791,9 +11428,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /users/service_accounts/{user_id} -> ByteArray
      */
-    fun delete_service_account(
-        user_id: String,
-    ): SDKResponse {
+    fun delete_service_account(user_id: String): SDKResponse {
         val path_user_id = encodeParam(user_id)
         return this.delete<ByteArray>("/users/service_accounts/${path_user_id}", mapOf())
     }
@@ -11828,9 +11463,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /users/{user_id}/credentials_ldap -> ByteArray
      */
-    fun delete_user_credentials_ldap(
-        user_id: String,
-    ): SDKResponse {
+    fun delete_user_credentials_ldap(user_id: String): SDKResponse {
         val path_user_id = encodeParam(user_id)
         return this.delete<ByteArray>("/users/${path_user_id}/credentials_ldap", mapOf())
     }
@@ -12232,9 +11865,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * POST /users/embed_user -> ByteArray
      */
-    fun create_embed_user(
-        body: CreateEmbedUserRequest,
-    ): SDKResponse {
+    fun create_embed_user(body: CreateEmbedUserRequest): SDKResponse {
         return this.post<ByteArray>("/users/embed_user", mapOf(), body)
     }
 
@@ -12358,9 +11989,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * DELETE /user_attributes/{user_attribute_id} -> ByteArray
      */
-    fun delete_user_attribute(
-        user_attribute_id: String,
-    ): SDKResponse {
+    fun delete_user_attribute(user_attribute_id: String): SDKResponse {
         val path_user_attribute_id = encodeParam(user_attribute_id)
         return this.delete<ByteArray>("/user_attributes/${path_user_attribute_id}", mapOf())
     }
@@ -12475,9 +12104,7 @@ class LookerSDKStream(authSession: AuthSession) : APIMethods(authSession) {
      *
      * GET /workspaces/{workspace_id} -> ByteArray
      */
-    fun workspace(
-        workspace_id: String,
-    ): SDKResponse {
+    fun workspace(workspace_id: String): SDKResponse {
         val path_workspace_id = encodeParam(workspace_id)
         return this.get<ByteArray>("/workspaces/${path_workspace_id}", mapOf())
     }

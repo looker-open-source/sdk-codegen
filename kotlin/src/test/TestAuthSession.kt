@@ -85,44 +85,61 @@ class TestAuthSession {
         val requests = mutableListOf<Pair<String, String>>()
         val requestHeaders = mutableListOf<Map<String, String>>()
 
-        val mockHttpTransport = object : HttpTransport() {
-            override fun buildRequest(method: String, url: String): LowLevelHttpRequest {
-                return object : LowLevelHttpRequest() {
-                    private val headers = mutableMapOf<String, String>()
+        val mockHttpTransport =
+            object : HttpTransport() {
+                override fun buildRequest(
+                    method: String,
+                    url: String,
+                ): LowLevelHttpRequest {
+                    return object : LowLevelHttpRequest() {
+                        private val headers = mutableMapOf<String, String>()
 
-                    override fun addHeader(name: String, value: String) {
-                        headers[name] = value
-                    }
-
-                    override fun execute(): LowLevelHttpResponse {
-                        requests.add(method to url)
-                        requestHeaders.add(headers.toMap())
-                        val responseJson = if (url.endsWith("/login")) {
-                            """{"access_token":"admin_token","token_type":"Bearer","expires_in":3600}"""
-                        } else {
-                            """{"access_token":"sudo_token","token_type":"Bearer","expires_in":3600}"""
+                        override fun addHeader(
+                            name: String,
+                            value: String,
+                        ) {
+                            headers[name] = value
                         }
-                        return object : LowLevelHttpResponse() {
-                            override fun getContent(): InputStream =
-                                ByteArrayInputStream(responseJson.toByteArray(Charsets.UTF_8))
-                            override fun getContentEncoding(): String? = null
-                            override fun getContentLength(): Long = responseJson.length.toLong()
-                            override fun getContentType(): String = "application/json"
-                            override fun getStatusLine(): String = "HTTP/1.1 200 OK"
-                            override fun getStatusCode(): Int = 200
-                            override fun getReasonPhrase(): String = "OK"
-                            override fun getHeaderCount(): Int = 0
-                            override fun getHeaderName(index: Int): String? = null
-                            override fun getHeaderValue(index: Int): String? = null
+
+                        override fun execute(): LowLevelHttpResponse {
+                            requests.add(method to url)
+                            requestHeaders.add(headers.toMap())
+                            val responseJson =
+                                if (url.endsWith("/login")) {
+                                    """{"access_token":"admin_token","token_type":"Bearer","expires_in":3600}"""
+                                } else {
+                                    """{"access_token":"sudo_token","token_type":"Bearer","expires_in":3600}"""
+                                }
+                            return object : LowLevelHttpResponse() {
+                                override fun getContent(): InputStream = ByteArrayInputStream(responseJson.toByteArray(Charsets.UTF_8))
+
+                                override fun getContentEncoding(): String? = null
+
+                                override fun getContentLength(): Long = responseJson.length.toLong()
+
+                                override fun getContentType(): String = "application/json"
+
+                                override fun getStatusLine(): String = "HTTP/1.1 200 OK"
+
+                                override fun getStatusCode(): Int = 200
+
+                                override fun getReasonPhrase(): String = "OK"
+
+                                override fun getHeaderCount(): Int = 0
+
+                                override fun getHeaderName(index: Int): String? = null
+
+                                override fun getHeaderValue(index: Int): String? = null
+                            }
                         }
                     }
                 }
             }
-        }
 
-        val mockTransport = object : Transport(mockSettings) {
-            override fun initTransport(options: TransportOptions): HttpTransport = mockHttpTransport
-        }
+        val mockTransport =
+            object : Transport(mockSettings) {
+                override fun initTransport(options: TransportOptions): HttpTransport = mockHttpTransport
+            }
 
         val session = AuthSession(mockSettings, mockTransport)
         val token = session.login("user_123")
@@ -160,53 +177,70 @@ class TestAuthSession {
         var loginCount = 0
         val userAuthHeaders = mutableListOf<String?>()
 
-        val mockHttpTransport = object : HttpTransport() {
-            override fun buildRequest(method: String, url: String): LowLevelHttpRequest {
-                return object : LowLevelHttpRequest() {
-                    private val headers = mutableMapOf<String, String>()
+        val mockHttpTransport =
+            object : HttpTransport() {
+                override fun buildRequest(
+                    method: String,
+                    url: String,
+                ): LowLevelHttpRequest {
+                    return object : LowLevelHttpRequest() {
+                        private val headers = mutableMapOf<String, String>()
 
-                    override fun addHeader(name: String, value: String) {
-                        headers[name] = value
-                    }
+                        override fun addHeader(
+                            name: String,
+                            value: String,
+                        ) {
+                            headers[name] = value
+                        }
 
-                    override fun execute(): LowLevelHttpResponse {
-                        val isLogin = url.endsWith("/login")
-                        val status = if (isLogin) {
-                            200
-                        } else {
-                            userAuthHeaders.add(headers["Authorization"])
-                            if (headers["Authorization"] == "token token_1") 401 else 200
-                        }
-                        val responseJson = if (isLogin) {
-                            loginCount++
-                            """{"access_token":"token_$loginCount","token_type":"Bearer","expires_in":3600}"""
-                        } else if (status == 401) {
-                            """{"message":"Requires authentication."}"""
-                        } else {
-                            "authenticated-ok"
-                        }
-                        return object : LowLevelHttpResponse() {
-                            override fun getContent(): InputStream =
-                                ByteArrayInputStream(responseJson.toByteArray(Charsets.UTF_8))
-                            override fun getContentEncoding(): String? = null
-                            override fun getContentLength(): Long = responseJson.length.toLong()
-                            override fun getContentType(): String =
-                                if (status == 200 && !isLogin) "text/plain" else "application/json"
-                            override fun getStatusLine(): String = "HTTP/1.1 $status"
-                            override fun getStatusCode(): Int = status
-                            override fun getReasonPhrase(): String = if (status == 200) "OK" else "Unauthorized"
-                            override fun getHeaderCount(): Int = 0
-                            override fun getHeaderName(index: Int): String? = null
-                            override fun getHeaderValue(index: Int): String? = null
+                        override fun execute(): LowLevelHttpResponse {
+                            val isLogin = url.endsWith("/login")
+                            val status =
+                                if (isLogin) {
+                                    200
+                                } else {
+                                    userAuthHeaders.add(headers["Authorization"])
+                                    if (headers["Authorization"] == "token token_1") 401 else 200
+                                }
+                            val responseJson =
+                                if (isLogin) {
+                                    loginCount++
+                                    """{"access_token":"token_$loginCount","token_type":"Bearer","expires_in":3600}"""
+                                } else if (status == 401) {
+                                    """{"message":"Requires authentication."}"""
+                                } else {
+                                    "authenticated-ok"
+                                }
+                            return object : LowLevelHttpResponse() {
+                                override fun getContent(): InputStream = ByteArrayInputStream(responseJson.toByteArray(Charsets.UTF_8))
+
+                                override fun getContentEncoding(): String? = null
+
+                                override fun getContentLength(): Long = responseJson.length.toLong()
+
+                                override fun getContentType(): String = if (status == 200 && !isLogin) "text/plain" else "application/json"
+
+                                override fun getStatusLine(): String = "HTTP/1.1 $status"
+
+                                override fun getStatusCode(): Int = status
+
+                                override fun getReasonPhrase(): String = if (status == 200) "OK" else "Unauthorized"
+
+                                override fun getHeaderCount(): Int = 0
+
+                                override fun getHeaderName(index: Int): String? = null
+
+                                override fun getHeaderValue(index: Int): String? = null
+                            }
                         }
                     }
                 }
             }
-        }
 
-        val mockTransport = object : Transport(mockSettings) {
-            override fun initTransport(options: TransportOptions): HttpTransport = mockHttpTransport
-        }
+        val mockTransport =
+            object : Transport(mockSettings) {
+                override fun initTransport(options: TransportOptions): HttpTransport = mockHttpTransport
+            }
 
         val session = AuthSession(mockSettings, mockTransport)
         val api = com.looker.rtl.APIMethods(session)

@@ -44,8 +44,7 @@ open class APIMethods(val authSession: AuthSession) {
         }
     }
 
-    fun isAuthEndpoint(path: String): Boolean =
-        AUTH_ENDPOINT_REGEX.matches(path)
+    fun isAuthEndpoint(path: String): Boolean = AUTH_ENDPOINT_REGEX.matches(path)
 
     inline fun <reified T : Any> request(
         method: HttpMethod,
@@ -66,27 +65,51 @@ open class APIMethods(val authSession: AuthSession) {
         return response
     }
 
-    inline fun <reified T : Any> get(path: String, queryParams: Values = mapOf(), body: Any? = null): SDKResponse {
+    inline fun <reified T : Any> get(
+        path: String,
+        queryParams: Values = mapOf(),
+        body: Any? = null,
+    ): SDKResponse {
         return request<T>(HttpMethod.GET, path, queryParams, body)
     }
 
-    inline fun <reified T : Any> head(path: String, queryParams: Values = mapOf(), body: Any? = null): SDKResponse {
+    inline fun <reified T : Any> head(
+        path: String,
+        queryParams: Values = mapOf(),
+        body: Any? = null,
+    ): SDKResponse {
         return request<T>(HttpMethod.HEAD, path, queryParams, body)
     }
 
-    inline fun <reified T : Any> delete(path: String, queryParams: Values = mapOf(), body: Any? = null): SDKResponse {
+    inline fun <reified T : Any> delete(
+        path: String,
+        queryParams: Values = mapOf(),
+        body: Any? = null,
+    ): SDKResponse {
         return request<T>(HttpMethod.DELETE, path, queryParams, body)
     }
 
-    inline fun <reified T : Any> post(path: String, queryParams: Values = mapOf(), body: Any? = null): SDKResponse {
+    inline fun <reified T : Any> post(
+        path: String,
+        queryParams: Values = mapOf(),
+        body: Any? = null,
+    ): SDKResponse {
         return request<T>(HttpMethod.POST, path, queryParams, body)
     }
 
-    inline fun <reified T : Any> put(path: String, queryParams: Values = mapOf(), body: Any? = null): SDKResponse {
+    inline fun <reified T : Any> put(
+        path: String,
+        queryParams: Values = mapOf(),
+        body: Any? = null,
+    ): SDKResponse {
         return request<T>(HttpMethod.PUT, path, queryParams, body)
     }
 
-    inline fun <reified T : Any> patch(path: String, queryParams: Values = mapOf(), body: Any? = null): SDKResponse {
+    inline fun <reified T : Any> patch(
+        path: String,
+        queryParams: Values = mapOf(),
+        body: Any? = null,
+    ): SDKResponse {
         return request<T>(HttpMethod.PATCH, path, queryParams, body)
     }
 

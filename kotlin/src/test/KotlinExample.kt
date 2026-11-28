@@ -16,7 +16,10 @@ class KotlinExample {
         return dashboards
     }
 
-    fun getDashboardTile(dash: Dashboard, title: String): DashboardElement? {
+    fun getDashboardTile(
+        dash: Dashboard,
+        title: String,
+    ): DashboardElement? {
         val lowerTitle = title.lowercase(Locale.getDefault())
         if (dash.dashboard_elements.isNullOrEmpty()) {
             return null
@@ -28,7 +31,10 @@ class KotlinExample {
         return element[0]
     }
 
-    fun downloadTile(tile: DashboardElement, format: String): String {
+    fun downloadTile(
+        tile: DashboardElement,
+        format: String,
+    ): String {
         val fileName = "$tile.$format"
         if (tile.query_id == null) {
             throw Error("No query found on ${tile.title}.")

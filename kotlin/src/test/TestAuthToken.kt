@@ -40,12 +40,13 @@ class TestAuthToken {
 
     @Test
     fun isActiveWithFullToken() {
-        val testToken = AuthToken(
-            accessToken = "all-access",
-            tokenType = "backstage",
-            expiresIn = 3600,
-            refreshToken = "refresh",
-        )
+        val testToken =
+            AuthToken(
+                accessToken = "all-access",
+                tokenType = "backstage",
+                expiresIn = 3600,
+                refreshToken = "refresh",
+            )
 
         assertEquals(testToken.accessToken, "all-access")
         assertEquals(testToken.tokenType, "backstage")
@@ -56,21 +57,23 @@ class TestAuthToken {
 
     @Test
     fun has10SecondLag() {
-        var actual = AuthToken(
-            accessToken = "all-access",
-            tokenType = "backstage",
-            expiresIn = 9,
-        )
+        var actual =
+            AuthToken(
+                accessToken = "all-access",
+                tokenType = "backstage",
+                expiresIn = 9,
+            )
 
         assertEquals(actual.accessToken, "all-access")
         assertEquals(actual.tokenType, "backstage")
         assertEquals(actual.expiresIn, 9)
         assertEquals(actual.isActive(), false)
-        actual = AuthToken(
-            accessToken = "all-access",
-            tokenType = "backstage",
-            expiresIn = 11,
-        )
+        actual =
+            AuthToken(
+                accessToken = "all-access",
+                tokenType = "backstage",
+                expiresIn = 11,
+            )
 
         assertEquals(actual.expiresIn, 11)
         assertEquals(actual.isActive(), true)
