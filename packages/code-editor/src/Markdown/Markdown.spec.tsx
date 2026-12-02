@@ -133,14 +133,45 @@ After.
     expect(container.querySelector('td')?.innerHTML).toContain('begin_at');
   });
 
-  test('it strips unsafe raw html', () => {
-    const markdown = `Text <iframe src="javascript:alert(1)"></iframe>
+  const unsafeMarkdown = `Text <iframe src="javascript:alert(1)"></iframe>
 <iframe srcdoc="<script>alert(1)</script>"></iframe>
 <script>alert(1)</script>
-<form action="javascript:alert(1)"><button>go</button></form>`;
-    const { container } = renderWithTheme(<Markdown source={markdown} />);
+<form action="javascript:alert(1)"><button>go</button></form>
+
+[dangerous link](javascript:alert(1))
+
+<a href="javascript:alert(1)">dangerous raw link</a>
+
+[safe link](https://example.com/ok)`;
+
+  test('it strips unsafe raw html', () => {
+    const { container } = renderWithTheme(<Markdown source={unsafeMarkdown} />);
     // eslint-disable-next-line testing-library/no-container
     expect(container.querySelector('iframe, script, form')).toBeNull();
     expect(screen.getByText(/Text/)).toBeInTheDocument();
+    expect(screen.getByText('safe link')).toHaveAttribute(
+      'href',
+      'https://example.com/ok'
+    );
+    // eslint-disable-next-line testing-library/no-container
+    container.querySelectorAll('a').forEach(a => {
+      expect(a.getAttribute('href')).not.toMatch(/javascript:/i);
+    });
+  });
+
+  test('it strips unsafe protocols when transformLinkUri is overridden', () => {
+    // a custom transformLinkUri replaces react-markdown's own uri transformer,
+    // so the sanitizer is the only thing left filtering href protocols
+    const { container } = renderWithTheme(
+      <Markdown source={unsafeMarkdown} transformLinkUri={url => url} />
+    );
+    expect(screen.getByText('dangerous link')).not.toHaveAttribute('href');
+    expect(screen.getByText('dangerous raw link')).not.toHaveAttribute('href');
+    expect(screen.getByText('safe link')).toHaveAttribute(
+      'href',
+      'https://example.com/ok'
+    );
+    // eslint-disable-next-line testing-library/no-container
+    expect(container.querySelector('iframe, script, form')).toBeNull();
   });
 });
