@@ -456,14 +456,22 @@ export class ExtensionHostApiImpl implements ExtensionHostApi {
     if (errorMessage) {
       return Promise.reject(new Error(errorMessage));
     }
-    return this.sendAndReceive(ExtensionRequestType.INVOKE_EXTERNAL_API, {
-      type: 'fetch',
-      payload: {
-        resource,
-        init,
-        responseBodyType,
+    const { requestInit, signal } = this.prepareExternalApiInit(init);
+    if (signal?.aborted) {
+      return Promise.reject(this.createAbortError(signal));
+    }
+    return this.sendAndReceive(
+      ExtensionRequestType.INVOKE_EXTERNAL_API,
+      {
+        type: 'fetch',
+        payload: {
+          resource,
+          init: requestInit,
+          responseBodyType,
+        },
       },
-    });
+      signal ? { signal, propagateSignal: true } : undefined
+    );
   }
 
   async serverProxy(
@@ -476,14 +484,22 @@ export class ExtensionHostApiImpl implements ExtensionHostApi {
     if (errorMessage) {
       return Promise.reject(new Error(errorMessage));
     }
-    return this.sendAndReceive(ExtensionRequestType.INVOKE_EXTERNAL_API, {
-      type: 'server-proxy',
-      payload: {
-        resource,
-        init,
-        responseBodyType,
+    const { requestInit, signal } = this.prepareExternalApiInit(init);
+    if (signal?.aborted) {
+      return Promise.reject(this.createAbortError(signal));
+    }
+    return this.sendAndReceive(
+      ExtensionRequestType.INVOKE_EXTERNAL_API,
+      {
+        type: 'server-proxy',
+        payload: {
+          resource,
+          init: requestInit,
+          responseBodyType,
+        },
       },
-    });
+      signal ? { signal, propagateSignal: true } : undefined
+    );
   }
 
   async oauth2Authenticate(
@@ -566,6 +582,26 @@ export class ExtensionHostApiImpl implements ExtensionHostApi {
       type,
       payload,
     });
+  }
+
+  private prepareExternalApiInit(init?: FetchCustomParameters): {
+    requestInit?: Omit<FetchCustomParameters, 'signal'>;
+    signal?: AbortSignal;
+  } {
+    if (!init || !('signal' in init)) {
+      return { requestInit: init };
+    }
+    const { signal, ...rest } = init;
+    return {
+      requestInit: Object.keys(rest).length > 0 ? rest : undefined,
+      signal,
+    };
+  }
+
+  private createAbortError(signal: AbortSignal): Error {
+    const reason = (signal as AbortSignal & { reason?: unknown }).reason;
+    const errorMessage = typeof reason === 'string' ? reason : 'Abort';
+    return new Error(errorMessage);
   }
 
   private verifyLookerVersion(version: string): string | undefined {

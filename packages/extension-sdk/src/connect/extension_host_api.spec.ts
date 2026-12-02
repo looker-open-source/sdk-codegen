@@ -539,6 +539,84 @@ describe('extension_host_api tests', () => {
     });
   });
 
+  it('strips signal from fetch proxy init and forwards it to chatty with propagateSignal', async () => {
+    const hostApi = createHostApi({ lookerVersion: '7.9' });
+    const controller = new AbortController();
+    const init = {
+      method: 'POST' as const,
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+    };
+    await hostApi.fetchProxy(`https://my-json-server/posts`, init);
+    expect(sendAndReceiveSpy).toHaveBeenCalledWith(
+      'EXTENSION_API_REQUEST',
+      {
+        payload: {
+          payload: {
+            resource: 'https://my-json-server/posts',
+            init: {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+            },
+            responseBodyType: undefined,
+          },
+          type: 'fetch',
+        },
+        type: 'INVOKE_EXTERNAL_API',
+      },
+      { signal: controller.signal, propagateSignal: true }
+    );
+    // Caller's init object should not be mutated
+    expect(init.signal).toBe(controller.signal);
+  });
+
+  it('omits init when fetchProxy init contains only signal', async () => {
+    const hostApi = createHostApi({ lookerVersion: '7.9' });
+    const controller = new AbortController();
+    await hostApi.fetchProxy(`https://my-json-server/posts`, {
+      signal: controller.signal,
+    });
+    expect(sendAndReceiveSpy).toHaveBeenCalledWith(
+      'EXTENSION_API_REQUEST',
+      {
+        payload: {
+          payload: {
+            resource: 'https://my-json-server/posts',
+            init: undefined,
+            responseBodyType: undefined,
+          },
+          type: 'fetch',
+        },
+        type: 'INVOKE_EXTERNAL_API',
+      },
+      { signal: controller.signal, propagateSignal: true }
+    );
+  });
+
+  it('rejects fetchProxy immediately when signal is already aborted', async () => {
+    const hostApi = createHostApi({ lookerVersion: '7.9' });
+    const controller = new AbortController();
+    controller.abort('User cancelled');
+    await expect(
+      hostApi.fetchProxy(`https://my-json-server/posts`, {
+        signal: controller.signal,
+      })
+    ).rejects.toThrow('User cancelled');
+    expect(sendAndReceiveSpy).not.toHaveBeenCalled();
+  });
+
+  it('rejects fetchProxy with default Abort message when signal reason is not a string', async () => {
+    const hostApi = createHostApi({ lookerVersion: '7.9' });
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      hostApi.fetchProxy(`https://my-json-server/posts`, {
+        signal: controller.signal,
+      })
+    ).rejects.toThrow('Abort');
+    expect(sendAndReceiveSpy).not.toHaveBeenCalled();
+  });
+
   it('appends include credentials', async () => {
     const hostApi = createHostApi({ lookerVersion: '7.9' });
     const body = JSON.stringify({
@@ -626,6 +704,44 @@ describe('extension_host_api tests', () => {
       },
       type: 'INVOKE_EXTERNAL_API',
     });
+  });
+
+  it('strips signal from server proxy init and forwards it to chatty with propagateSignal', async () => {
+    const hostApi = createHostApi({ lookerVersion: '7.11' });
+    const controller = new AbortController();
+    await hostApi.serverProxy(`https://my-json-server/posts`, {
+      method: 'POST',
+      signal: controller.signal,
+    });
+    expect(sendAndReceiveSpy).toHaveBeenCalledWith(
+      'EXTENSION_API_REQUEST',
+      {
+        payload: {
+          payload: {
+            resource: 'https://my-json-server/posts',
+            init: {
+              method: 'POST',
+            },
+            responseBodyType: undefined,
+          },
+          type: 'server-proxy',
+        },
+        type: 'INVOKE_EXTERNAL_API',
+      },
+      { signal: controller.signal, propagateSignal: true }
+    );
+  });
+
+  it('rejects serverProxy immediately when signal is already aborted', async () => {
+    const hostApi = createHostApi({ lookerVersion: '7.11' });
+    const controller = new AbortController();
+    controller.abort('Timeout reached');
+    await expect(
+      hostApi.serverProxy(`https://my-json-server/posts`, {
+        signal: controller.signal,
+      })
+    ).rejects.toThrow('Timeout reached');
+    expect(sendAndReceiveSpy).not.toHaveBeenCalled();
   });
 
   it('prevents oauth2 requests for early versions of Looker', async () => {

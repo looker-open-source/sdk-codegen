@@ -168,4 +168,35 @@ describe('extension_host_api tests', () => {
     expect((mergedInit.headers as any).headerPolluted).toBeUndefined();
     expect(({} as any).polluted).toBeUndefined();
   });
+
+  it('preserves AbortSignal when merging init and lets request signal override proxy signal', () => {
+    const proxyController = new AbortController();
+    const requestController = new AbortController();
+    const fetchProxy = new FetchProxyImpl(mockExtensionSdk as any, undefined, {
+      credentials: 'include',
+      signal: proxyController.signal,
+    });
+
+    fetchProxy.fetchProxy('https://example.com/posts');
+    expect(extensionFetchProxySpy).toHaveBeenLastCalledWith(
+      'https://example.com/posts',
+      {
+        credentials: 'include',
+        signal: proxyController.signal,
+      },
+      undefined
+    );
+
+    fetchProxy.fetchProxy('https://example.com/posts', {
+      signal: requestController.signal,
+    });
+    expect(extensionFetchProxySpy).toHaveBeenLastCalledWith(
+      'https://example.com/posts',
+      {
+        credentials: 'include',
+        signal: requestController.signal,
+      },
+      undefined
+    );
+  });
 });
