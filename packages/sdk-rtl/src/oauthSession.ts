@@ -47,6 +47,26 @@ interface IRefreshTokenGrantTypeParams {
   redirect_uri: string;
 }
 
+const validateHttpUrl = (rawUrl: string, settingName: string): URL => {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw sdkError({
+      message: `Invalid URL for configuration setting: '${settingName}'`,
+    });
+  }
+  if (
+    (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') ||
+    parsed.origin === 'null'
+  ) {
+    throw sdkError({
+      message: `Unsupported URL protocol for configuration setting '${settingName}': expected http or https`,
+    });
+  }
+  return parsed;
+};
+
 export class OAuthSession extends AuthSession {
   activeToken = new AuthToken();
   crypto: ICryptoHash;
@@ -154,10 +174,11 @@ export class OAuthSession extends AuthSession {
           'cors_api',
           agentPrefix
         );
+        const validatedAuthUrl = validateHttpUrl(authUrl, 'looker_url');
         const returnTo = window.location.pathname + window.location.search;
         this.returnUrl = returnTo;
         // Save the current URL so redirected successful OAuth login can restore it
-        window.location.href = authUrl;
+        window.location.href = validatedAuthUrl.toString();
       } else {
         this.reentry = true;
         // If return URL is stored, we must be coming back from an OAuth request
@@ -190,7 +211,7 @@ export class OAuthSession extends AuthSession {
     body: IAuthCodeGrantTypeParams | IRefreshTokenGrantTypeParams
   ) {
     const config = this.readConfig();
-    const url = new URL(config.base_url);
+    const url = validateHttpUrl(config.base_url, 'base_url');
     // replace the entire path of the base_url because this
     // auth endpoint is independent of API version
     url.pathname = '/api/token';
@@ -213,13 +234,14 @@ export class OAuthSession extends AuthSession {
     scope: string,
     state: string
   ): Promise<string> {
+    const config = this.readConfig();
+    const url = validateHttpUrl(config.looker_url, 'looker_url');
     // TODO: remove this comment when we remove hex backwards compatibility
     // in Looker API. For now it must not be 2^n so that Looker correctly
     // treats it as base64 encoded
     const verifier = this.crypto.secureRandom(33);
     this.code_verifier = verifier;
     const code_challenge = await this.crypto.sha256Hash(verifier);
-    const config = this.readConfig();
     const params: Record<string, string> = {
       client_id: config.client_id,
       code_challenge,
@@ -229,7 +251,6 @@ export class OAuthSession extends AuthSession {
       scope,
       state,
     };
-    const url = new URL(config.looker_url);
     url.pathname = '/auth';
     url.search = new URLSearchParams(params).toString();
     return url.toString();

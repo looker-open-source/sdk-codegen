@@ -132,6 +132,27 @@ describe('OAuth Form Sagas', () => {
       expect(calledActions[0]).toEqual(initAction(configKey));
       expect(calledActions[1]).toEqual(initSuccessAction(savedConfig));
     });
+
+    test('falls back to defaults if stored config has unsupported url schemes', async () => {
+      jest.spyOn(window.localStorage, 'getItem').mockReturnValue(
+        JSON.stringify({
+          base_url: 'custom-scheme:test',
+          looker_url: 'data:text/plain,hello',
+        })
+      );
+
+      sagaTester.dispatch(initAction(configKey));
+      await sagaTester.waitFor(`${OAuthFormSlice.name}/initSuccessAction`);
+      const calledActions = sagaTester.getCalledActions();
+
+      expect(calledActions).toHaveLength(2);
+      expect(calledActions[1]).toEqual(
+        initSuccessAction({
+          base_url: '',
+          looker_url: '',
+        })
+      );
+    });
   });
 
   describe('setUrl Saga', () => {
@@ -307,6 +328,30 @@ describe('OAuth Form Sagas', () => {
       expect(calledActions[1]).toEqual(clearMessageBarAction());
       expect(calledActions[2]).toEqual(verifyConfigActionFailure('Boom'));
     });
+
+    test('returns error message when versions endpoints do not match configured host', async () => {
+      (getVersions as jest.Mock).mockResolvedValueOnce({
+        ...mockedVersionRes,
+        api_server_url: 'https://myinstance.looker.com:19999',
+        web_server_url: 'https://other-host.example.com',
+      });
+
+      sagaTester = getReduxSagaTester({
+        apiServerUrl: 'https://myinstance.looker.com:19999',
+      });
+      sagaTester.start(sagas.saga);
+
+      sagaTester.dispatch(verifyConfigAction());
+      await sagaTester.waitFor(
+        `${OAuthFormSlice.name}/verifyConfigActionFailure`
+      );
+      const calledActions = sagaTester.getCalledActions();
+
+      expect(calledActions).toHaveLength(3);
+      expect(calledActions[2]).toEqual(
+        verifyConfigActionFailure('Invalid server configuration')
+      );
+    });
   });
 
   describe('saveConfig Saga', () => {
@@ -367,6 +412,48 @@ describe('OAuth Form Sagas', () => {
       expect(calledActions[0]).toEqual(saveConfigAction(saveConfigPayload));
       expect(calledActions[1]).toEqual(clearMessageBarAction());
       expect(calledActions[2]).toEqual(verifyConfigActionFailure('Boom'));
+    });
+
+    test('persists verified urls without re-fetching versions', async () => {
+      const setLocalStorageSpy = jest.spyOn(window.localStorage, 'setItem');
+      sagaTester = getReduxSagaTester({
+        apiServerUrl: 'https://myinstance.looker.com:19999',
+        webUrl: 'https://myinstance.looker.com',
+      });
+      sagaTester.start(sagas.saga);
+
+      sagaTester.dispatch(saveConfigAction(saveConfigPayload));
+      await sagaTester.waitFor(
+        `${OAuthFormSlice.name}/saveConfigActionSuccess`
+      );
+
+      expect(getVersions).not.toHaveBeenCalled();
+      expect(setLocalStorageSpy).toHaveBeenCalledWith(
+        configKey,
+        JSON.stringify({
+          base_url: 'https://myinstance.looker.com:19999',
+          looker_url: 'https://myinstance.looker.com',
+          client_id: saveConfigPayload.client_id,
+          redirect_uri: saveConfigPayload.redirect_uri,
+        })
+      );
+    });
+
+    test('rejects save when verified urls have mismatched hosts', async () => {
+      const setLocalStorageSpy = jest.spyOn(window.localStorage, 'setItem');
+      sagaTester = getReduxSagaTester({
+        apiServerUrl: 'https://myinstance.looker.com:19999',
+        webUrl: 'https://other-host.example.com',
+      });
+      sagaTester.start(sagas.saga);
+
+      sagaTester.dispatch(saveConfigAction(saveConfigPayload));
+      await sagaTester.waitFor(
+        `${OAuthFormSlice.name}/verifyConfigActionFailure`
+      );
+
+      expect(getVersions).not.toHaveBeenCalled();
+      expect(setLocalStorageSpy).not.toHaveBeenCalled();
     });
   });
 });

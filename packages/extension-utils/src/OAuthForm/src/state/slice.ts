@@ -108,6 +108,7 @@ export const OAuthFormSlice = createSlice({
     setUrlActionSuccess(state, action: PayloadAction<string>) {
       state.apiServerUrl = action.payload;
       state.webUrl = '';
+      state.fetchedUrl = '';
     },
     updateValidationMessages(
       state,
@@ -148,6 +149,7 @@ export const OAuthFormSlice = createSlice({
     verifyConfigActionFailure(state, action: PayloadAction<string>) {
       state.messageBar = { intent: 'critical', text: action.payload };
       state.webUrl = '';
+      state.fetchedUrl = '';
     },
     saveConfigAction(_state, _action: PayloadAction<SaveConfigPayload>) {
       // noop

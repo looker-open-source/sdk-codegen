@@ -53,7 +53,9 @@ import {
   RunItFormKey,
   RunItNoConfig,
   getVersions,
+  isValidHttpUrl,
   validateUrl,
+  validateVersionsEndpoints,
 } from './utils';
 
 const POSITIVE: MessageBarIntent = 'positive';
@@ -112,13 +114,38 @@ export const ConfigForm: FC<ConfigFormProps> = ({
     // TODO: This is temporary until config settings are available in redux.
     // get configuration from storage, or default it
     const data = localStorage.getItem(RunItConfigKey);
-    const result = data ? JSON.parse(data) : RunItNoConfig;
-    return result;
+    if (!data) return RunItNoConfig;
+    try {
+      const result = JSON.parse(data);
+      const baseUrl =
+        typeof result?.base_url === 'string' && isValidHttpUrl(result.base_url)
+          ? result.base_url
+          : '';
+      const lookerUrl =
+        typeof result?.looker_url === 'string' &&
+        isValidHttpUrl(result.looker_url)
+          ? result.looker_url
+          : '';
+      if (!baseUrl || !lookerUrl) {
+        return RunItNoConfig;
+      }
+      return {
+        ...result,
+        base_url: baseUrl,
+        looker_url: lookerUrl,
+      };
+    } catch {
+      return RunItNoConfig;
+    }
   };
 
   const config = getConfig();
   const [fields, setFields] = useState<IFieldValues>(defaultFieldValues);
   const [saved, setSaved] = useState<RunItValues>(config);
+  const [verifiedConfig, setVerifiedConfig] = useState<{
+    baseUrl: string;
+    webUrl: string;
+  } | null>(null);
 
   const updateFields = (
     nameOrValues: string | Partial<IFieldValues>,
@@ -163,6 +190,7 @@ export const ConfigForm: FC<ConfigFormProps> = ({
   };
 
   const fetchError = (message: string) => {
+    setVerifiedConfig(null);
     updateFields(WEB_URL, '');
     updateMessage(CRITICAL, message);
   };
@@ -189,13 +217,17 @@ export const ConfigForm: FC<ConfigFormProps> = ({
     updateMessage('inform', '');
     const versionsUrl = `${fields.baseUrl}/versions`;
     try {
-      const { web_server_url: webUrl, api_server_url: baseUrl } =
-        (await getVersions(versionsUrl)) as ILookerVersions;
+      const versions = validateVersionsEndpoints(
+        fields.baseUrl,
+        (await getVersions(versionsUrl)) as ILookerVersions
+      );
+      const { web_server_url: webUrl, api_server_url: baseUrl } = versions;
       updateMessage(POSITIVE, 'Configuration is valid');
       updateFields({
         [BASE_URL]: baseUrl,
         [WEB_URL]: webUrl,
       });
+      setVerifiedConfig({ baseUrl, webUrl });
       if (save) {
         saveConfig(baseUrl, webUrl);
       }
@@ -205,6 +237,23 @@ export const ConfigForm: FC<ConfigFormProps> = ({
   };
 
   const handleSave = async (e: BaseSyntheticEvent) => {
+    if (
+      verifiedConfig &&
+      verifiedConfig.baseUrl === fields.baseUrl &&
+      verifiedConfig.webUrl === fields.webUrl
+    ) {
+      try {
+        validateVersionsEndpoints(verifiedConfig.baseUrl, {
+          api_server_url: verifiedConfig.baseUrl,
+          web_server_url: verifiedConfig.webUrl,
+        });
+        saveConfig(verifiedConfig.baseUrl, verifiedConfig.webUrl);
+        return;
+      } catch (err: any) {
+        fetchError(err.message);
+        return;
+      }
+    }
     await updateForm(e, true);
   };
 
@@ -215,6 +264,7 @@ export const ConfigForm: FC<ConfigFormProps> = ({
   const handleClear = async (_e: BaseSyntheticEvent) => {
     // TODO: replace when redux is introduced to run it
     localStorage.removeItem(RunItConfigKey);
+    setVerifiedConfig(null);
     updateFields({
       [BASE_URL]: '',
       [WEB_URL]: '',
@@ -244,6 +294,7 @@ export const ConfigForm: FC<ConfigFormProps> = ({
         type: 'error',
       };
     }
+    setVerifiedConfig(null);
     updateFields({
       [event.currentTarget.name]: event.currentTarget.value,
       [WEB_URL]: '',
@@ -275,6 +326,8 @@ export const ConfigForm: FC<ConfigFormProps> = ({
     // This will set storage variables and return to OAuthScene when successful
     await adaptor.login();
   };
+
+  const safeWebUrl = isValidHttpUrl(fields.webUrl) ? fields.webUrl : '';
 
   return (
     <SpaceVertical gap="u2">
@@ -316,10 +369,10 @@ export const ConfigForm: FC<ConfigFormProps> = ({
               />
             </Fieldset>
           </Form>
-          {!!fields.webUrl && (
+          {!!safeWebUrl && (
             <>
               <Paragraph fontSize="small">
-                On {fields.webUrl}, enable API Explorer as a{' '}
+                On {safeWebUrl}, enable API Explorer as a{' '}
                 <Link
                   href="https://github.com/looker-open-source/sdk-codegen/blob/main/docs/cors.md#reference-implementation"
                   target="_blank"
@@ -327,13 +380,13 @@ export const ConfigForm: FC<ConfigFormProps> = ({
                   Looker OAuth client
                 </Link>{' '}
                 by adding "{(window as any).location.origin}" to the{' '}
-                <Link href={`${fields.webUrl}/admin/embed`} target="_blank">
+                <Link href={`${safeWebUrl}/admin/embed`} target="_blank">
                   Embedded Domain Allowlist
                 </Link>
                 . If API Explorer is also installed, the configuration below can
                 be used to{' '}
                 <Link
-                  href={`${fields.webUrl}/extensions/marketplace_extension_api_explorer::api-explorer/4.0/methods/Auth/register_oauth_client_app`}
+                  href={`${safeWebUrl}/extensions/marketplace_extension_api_explorer::api-explorer/4.0/methods/Auth/register_oauth_client_app`}
                   target="_blank"
                 >
                   register this API Explorer instance

@@ -428,4 +428,34 @@ describe('ConfigForm', () => {
 
     await expect(adaptor.login).toHaveBeenCalled();
   });
+
+  test('it does not render active links for non-http(s) urls', () => {
+    const storeState: Partial<OAuthFormState> = {
+      apiServerUrl: validUrl,
+      fetchedUrl: 'custom-scheme:test',
+      webUrl: 'data:text/plain,hello',
+    };
+    store = createTestStore(storeState);
+    (useOAuthFormState as jest.Mock).mockReturnValue(
+      store.getState().OAuthForm
+    );
+
+    renderWithReduxProvider(
+      <OAuthForm
+        configKey={ConfigKey}
+        clientId="looker.cool-client"
+        clientLabel="Looker Cool Client"
+      />,
+      store
+    );
+
+    expect(
+      screen.queryByRole('link', { name: 'Embedded Domain Allowlist' })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', {
+        name: 'register this API Explorer instance',
+      })
+    ).not.toBeInTheDocument();
+  });
 });

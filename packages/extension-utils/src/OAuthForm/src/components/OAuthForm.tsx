@@ -44,6 +44,7 @@ import { CodeCopy } from '@looker/code-editor';
 import { useLocation } from 'react-router-dom';
 import { appPath, getEnvAdaptor } from '../../..';
 import { useOAuthFormActions, useOAuthFormState } from '../state/slice';
+import { isValidHttpUrl } from '../utils';
 import { CollapserCard } from './CollapserCard';
 import { ConfigHeading } from './ConfigHeading';
 export const readyToLogin =
@@ -157,6 +158,9 @@ export const OAuthForm = ({
     initAction(configKey);
   }, [configKey, initAction]);
 
+  const safeWebUrl = isValidHttpUrl(webUrl) ? webUrl : '';
+  const safeFetchedUrl = isValidHttpUrl(fetchedUrl) ? fetchedUrl : '';
+
   return (
     <SpaceVertical gap="u2">
       <ConfigHeading>Looker OAuth Configuration</ConfigHeading>
@@ -208,17 +212,25 @@ export const OAuthForm = ({
                   Looker OAuth client
                 </Link>{' '}
                 by adding "{(window as any).location.origin}" to the{' '}
-                <Link href={`${webUrl}/admin/embed`} target="_blank">
-                  Embedded Domain Allowlist
-                </Link>
+                {safeWebUrl ? (
+                  <Link href={`${safeWebUrl}/admin/embed`} target="_blank">
+                    Embedded Domain Allowlist
+                  </Link>
+                ) : (
+                  'Embedded Domain Allowlist'
+                )}
                 . If API Explorer is also installed, the configuration below can
                 be used to{' '}
-                <Link
-                  href={`${fetchedUrl}/extensions/marketplace_extension_api_explorer::api-explorer/4.0/methods/Auth/register_oauth_client_app`}
-                  target="_blank"
-                >
-                  register this API Explorer instance
-                </Link>{' '}
+                {safeFetchedUrl ? (
+                  <Link
+                    href={`${safeFetchedUrl}/extensions/marketplace_extension_api_explorer::api-explorer/4.0/methods/Auth/register_oauth_client_app`}
+                    target="_blank"
+                  >
+                    register this API Explorer instance
+                  </Link>
+                ) : (
+                  'register this API Explorer instance'
+                )}{' '}
                 as an OAuth client.
               </Paragraph>
               <CodeCopy key="appConfig" language="json" code={appConfig} />

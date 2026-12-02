@@ -226,4 +226,84 @@ describe('oauthSession', () => {
       }
     );
   });
+
+  it('createAuthCodeRequestUrl accepts http localhost urls', async () => {
+    const localSettings = {
+      ...allSettings,
+      looker_url: 'http://localhost:9999',
+    };
+    const services = new BrowserServices({
+      crypto: new MockCrypto(),
+      settings: new MockOauthSettings(localSettings),
+    });
+    const session = new OAuthSession(services);
+    const urlstr = await session.createAuthCodeRequestUrl('api', 'mystate');
+    const url = new URL(urlstr);
+    expect(url.origin).toEqual('http://localhost:9999');
+    expect(url.pathname).toEqual('/auth');
+  });
+
+  it.each([
+    'custom-scheme:test',
+    'ftp://myinstance.looker.com',
+    'data:text/plain,hello',
+    'not-a-url',
+  ])(
+    'createAuthCodeRequestUrl rejects unsupported looker_url %s',
+    async badUrl => {
+      const badSettings = {
+        ...allSettings,
+        looker_url: badUrl,
+      };
+      const services = new BrowserServices({
+        crypto: new MockCrypto(),
+        settings: new MockOauthSettings(badSettings),
+      });
+      const session = new OAuthSession(services);
+      await expect(
+        session.createAuthCodeRequestUrl('api', 'mystate')
+      ).rejects.toThrow();
+      expect(session.code_verifier).toBeUndefined();
+    }
+  );
+
+  it.each([
+    'custom-scheme:test',
+    'ftp://myinstance.looker.com',
+    'data:text/plain,hello',
+    'not-a-url',
+  ])('redeemAuthCode rejects unsupported base_url %s', async badUrl => {
+    const mockRequest = jest.fn().mockReturnValue({ ok: true, value: '' });
+    const badSettings = {
+      ...allSettings,
+      base_url: badUrl,
+    };
+    const transport = new BrowserTransport(badSettings);
+    transport.request = mockRequest as any;
+    const services = new BrowserServices({
+      crypto: new MockCrypto(),
+      settings: new MockOauthSettings(badSettings),
+      transport,
+    });
+    const session = new OAuthSession(services);
+    await expect(
+      session.redeemAuthCode('abcdef', 'verifier')
+    ).rejects.toThrow();
+    expect(mockRequest).not.toHaveBeenCalled();
+  });
+
+  it('login rejects unsupported authUrl before setting returnUrl', async () => {
+    const services = new BrowserServices({
+      crypto: new MockCrypto(),
+      settings: new MockOauthSettings(),
+    });
+    const session = new OAuthSession(services);
+    jest
+      .spyOn(session, 'createAuthCodeRequestUrl')
+      .mockResolvedValue('custom-scheme:test');
+    await expect(session.login()).rejects.toThrow(
+      /Unsupported URL protocol for configuration setting 'looker_url'/
+    );
+    expect(session.returnUrl).toBeUndefined();
+  });
 });
