@@ -1,0 +1,104 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: Auto-assign issues and PRs to looker-devrel
+
+on:
+  issues:
+    types:
+      - opened
+      - reopened
+  # zizmor: ignore[dangerous-triggers] - Required to assign fork PRs; never checks out or executes PR code.
+  pull_request_target:
+    types:
+      - opened
+      - reopened
+
+permissions: {}
+
+jobs:
+  auto-assign:
+    # Skip if the issue or PR already has an assignee.
+    if: github.event.issue.assignees[0] == null && github.event.pull_request.assignees[0] == null
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Generate GitHub App token for reading team members
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.AUTO_ASSIGN_APP_CLIENT_ID }}
+          private-key: ${{ secrets.AUTO_ASSIGN_APP_PRIVATE_KEY }}
+          # Org-only app scoped strictly to permission-members: read (no repo permissions).
+          owner: ${{ github.repository_owner }} # zizmor: ignore[github-app]
+          permission-members: read
+
+      - name: Select looker-devrel member (round-robin)
+        id: select-assignee
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
+          result-encoding: string
+          script: |
+            const item = context.payload.issue || context.payload.pull_request;
+            if (!item) {
+              core.warning('No issue or pull_request payload found.');
+              return '';
+            }
+            if (Array.isArray(item.assignees) && item.assignees.length > 0) {
+              core.info(`#${item.number} is already assigned; skipping.`);
+              return '';
+            }
+
+            const members = await github.paginate(
+              github.rest.teams.listMembersInOrg,
+              {
+                org: context.repo.owner,
+                team_slug: 'looker-devrel',
+                per_page: 100,
+              }
+            );
+
+            const author = item.user?.login?.toLowerCase();
+            const candidates = members
+              .map((m) => m.login)
+              .filter((login) => login && login.toLowerCase() !== author)
+              .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+
+            if (candidates.length === 0) {
+              core.warning('No eligible members found in looker-devrel; skipping assignment.');
+              return '';
+            }
+
+            const assignee = candidates[item.number % candidates.length];
+            core.info(`Selected @${assignee} for #${item.number} (from ${candidates.length} candidates).`);
+            return assignee;
+
+      - name: Assign selected member
+        if: steps.select-assignee.outputs.result != ''
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        env:
+          ASSIGNEE: ${{ steps.select-assignee.outputs.result }}
+        with:
+          script: |
+            const assignee = process.env.ASSIGNEE;
+            await github.rest.issues.addAssignees({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              assignees: [assignee],
+            });
+            core.info(`Assigned #${context.issue.number} to @${assignee}.`);
