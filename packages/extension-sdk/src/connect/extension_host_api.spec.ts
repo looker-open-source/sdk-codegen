@@ -593,7 +593,7 @@ describe('extension_host_api tests', () => {
     );
   });
 
-  it('rejects fetchProxy immediately when signal is already aborted', async () => {
+  it('rejects fetchProxy immediately when signal is already aborted with a string reason', async () => {
     const hostApi = createHostApi({ lookerVersion: '7.9' });
     const controller = new AbortController();
     controller.abort('User cancelled');
@@ -601,11 +601,14 @@ describe('extension_host_api tests', () => {
       hostApi.fetchProxy(`https://my-json-server/posts`, {
         signal: controller.signal,
       })
-    ).rejects.toThrow('User cancelled');
+    ).rejects.toMatchObject({
+      name: 'AbortError',
+      message: 'User cancelled',
+    });
     expect(sendAndReceiveSpy).not.toHaveBeenCalled();
   });
 
-  it('rejects fetchProxy with default Abort message when signal reason is not a string', async () => {
+  it('rejects fetchProxy with AbortError when signal is aborted without a reason', async () => {
     const hostApi = createHostApi({ lookerVersion: '7.9' });
     const controller = new AbortController();
     controller.abort();
@@ -613,8 +616,49 @@ describe('extension_host_api tests', () => {
       hostApi.fetchProxy(`https://my-json-server/posts`, {
         signal: controller.signal,
       })
-    ).rejects.toThrow('Abort');
+    ).rejects.toMatchObject({
+      name: 'AbortError',
+    });
     expect(sendAndReceiveSpy).not.toHaveBeenCalled();
+  });
+
+  it('returns Error abort reason directly when signal is already aborted with an Error', async () => {
+    const hostApi = createHostApi({ lookerVersion: '7.9' });
+    const controller = new AbortController();
+    const customError = new Error('Custom abort reason');
+    controller.abort(customError);
+    await expect(
+      hostApi.fetchProxy(`https://my-json-server/posts`, {
+        signal: controller.signal,
+      })
+    ).rejects.toBe(customError);
+    expect(sendAndReceiveSpy).not.toHaveBeenCalled();
+  });
+
+  it('normalizes in-flight chatty abort rejections to AbortError and preserves non-abort errors', async () => {
+    const hostApi = createHostApi({ lookerVersion: '7.9' });
+    const controller = new AbortController();
+    sendAndReceiveSpy.mockImplementationOnce(async () => {
+      controller.abort('Cancelled mid-flight');
+      throw new Error('Cancelled mid-flight');
+    });
+    await expect(
+      hostApi.fetchProxy(`https://my-json-server/posts`, {
+        signal: controller.signal,
+      })
+    ).rejects.toMatchObject({
+      name: 'AbortError',
+      message: 'Cancelled mid-flight',
+    });
+
+    const otherController = new AbortController();
+    const networkError = new Error('Network failure');
+    sendAndReceiveSpy.mockRejectedValueOnce(networkError);
+    await expect(
+      hostApi.fetchProxy(`https://my-json-server/posts`, {
+        signal: otherController.signal,
+      })
+    ).rejects.toBe(networkError);
   });
 
   it('appends include credentials', async () => {
@@ -740,7 +784,10 @@ describe('extension_host_api tests', () => {
       hostApi.serverProxy(`https://my-json-server/posts`, {
         signal: controller.signal,
       })
-    ).rejects.toThrow('Timeout reached');
+    ).rejects.toMatchObject({
+      name: 'AbortError',
+      message: 'Timeout reached',
+    });
     expect(sendAndReceiveSpy).not.toHaveBeenCalled();
   });
 

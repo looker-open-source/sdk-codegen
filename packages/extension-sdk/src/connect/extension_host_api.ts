@@ -460,7 +460,7 @@ export class ExtensionHostApiImpl implements ExtensionHostApi {
     if (signal?.aborted) {
       return Promise.reject(this.createAbortError(signal));
     }
-    return this.sendAndReceive(
+    const request = this.sendAndReceive(
       ExtensionRequestType.INVOKE_EXTERNAL_API,
       {
         type: 'fetch',
@@ -472,6 +472,14 @@ export class ExtensionHostApiImpl implements ExtensionHostApi {
       },
       signal ? { signal, propagateSignal: true } : undefined
     );
+    return signal
+      ? request.catch(error => {
+          if (signal.aborted) {
+            throw this.createAbortError(signal);
+          }
+          throw error;
+        })
+      : request;
   }
 
   async serverProxy(
@@ -488,7 +496,7 @@ export class ExtensionHostApiImpl implements ExtensionHostApi {
     if (signal?.aborted) {
       return Promise.reject(this.createAbortError(signal));
     }
-    return this.sendAndReceive(
+    const request = this.sendAndReceive(
       ExtensionRequestType.INVOKE_EXTERNAL_API,
       {
         type: 'server-proxy',
@@ -500,6 +508,14 @@ export class ExtensionHostApiImpl implements ExtensionHostApi {
       },
       signal ? { signal, propagateSignal: true } : undefined
     );
+    return signal
+      ? request.catch(error => {
+          if (signal.aborted) {
+            throw this.createAbortError(signal);
+          }
+          throw error;
+        })
+      : request;
   }
 
   async oauth2Authenticate(
@@ -600,8 +616,16 @@ export class ExtensionHostApiImpl implements ExtensionHostApi {
 
   private createAbortError(signal: AbortSignal): Error {
     const reason = (signal as AbortSignal & { reason?: unknown }).reason;
+    if (
+      reason instanceof Error ||
+      (typeof DOMException !== 'undefined' && reason instanceof DOMException)
+    ) {
+      return reason as Error;
+    }
     const errorMessage = typeof reason === 'string' ? reason : 'Abort';
-    return new Error(errorMessage);
+    const error = new Error(errorMessage);
+    error.name = 'AbortError';
+    return error;
   }
 
   private verifyLookerVersion(version: string): string | undefined {
