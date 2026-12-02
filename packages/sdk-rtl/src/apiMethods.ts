@@ -32,7 +32,13 @@ import type {
   SDKResponse,
   Values,
 } from './transport';
-import { StatusCode, agentPrefix, sdkOk } from './transport';
+import {
+  StatusCode,
+  agentPrefix,
+  composeObservers,
+  getScopedObserver,
+  sdkOk,
+} from './transport';
 import { stripTrailingSlashes } from './constants';
 import type { IAuthSession } from './authSession';
 
@@ -197,7 +203,16 @@ export class APIMethods implements IAPIMethods {
     body?: any,
     options?: Partial<ITransportSettings>
   ): Promise<SDKResponse<TSuccess, TError>> {
-    options = { ...this.authSession.settings, ...options };
+    const scopedObserver = getScopedObserver(this.authSession.transport);
+    const mergedObserver = composeObservers(
+      options?.observer ?? this.authSession.settings.observer,
+      scopedObserver
+    );
+    options = {
+      ...this.authSession.settings,
+      ...options,
+      ...(mergedObserver ? { observer: mergedObserver } : {}),
+    };
     const authenticator = (init: any) => {
       return this.authSession.authenticate(init);
     };

@@ -35,6 +35,7 @@ import type {
   SDKResponse,
   Values,
 } from './transport';
+import { getScopedObserver, observeResponse } from './transport';
 
 export interface IHostConnection {
   rawRequest(
@@ -85,6 +86,7 @@ export class ExtensionTransport implements ITransport {
     authenticator?: any,
     options?: Partial<ITransportSettings>
   ): Promise<IRawResponse> {
+    const requestObserver = options?.observer ?? getScopedObserver(this);
     const response = await this.hostConnection.rawRequest(
       method,
       path,
@@ -93,7 +95,7 @@ export class ExtensionTransport implements ITransport {
       authenticator,
       options
     );
-    return this.observer ? this.observer(response) : response;
+    return observeResponse(response, this.observer, requestObserver);
   }
 
   async request<TSuccess, TError>(

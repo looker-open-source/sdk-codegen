@@ -28,6 +28,7 @@ import {
   LinkHeader,
   TotalCountHeader,
   linkHeaderParser,
+  pageAll,
   pager,
 } from './paging';
 import { APIMethods } from './apiMethods';
@@ -36,12 +37,14 @@ import type { IApiSettings } from './apiSettings';
 import { ApiSettings } from './apiSettings';
 import { BrowserTransport } from './browserTransport';
 import type {
+  IRawRequest,
   IRawResponse,
   IRequestProps,
   ITransport,
+  ITransportSettings,
   SDKResponse,
 } from './transport';
-import { sdkOk } from './transport';
+import { getScopedObserver, observeResponse, sdkOk } from './transport';
 
 const firstUrl =
   'http://localhost/api/4.0/alerts/search?fields=id&limit=3&offset=0';
@@ -120,11 +123,14 @@ async function mockSDKSuccess<T>(value: T) {
 const mockRawResponseSuccess = (
   transport: BrowserTransport,
   value: any,
-  rawResponse: IRawResponse
+  rawResponse: IRawResponse,
+  options?: Partial<ITransportSettings>
 ) => {
-  if (transport.observer) {
-    transport.observer(rawResponse);
-  }
+  observeResponse(
+    rawResponse,
+    transport.observer,
+    options?.observer ?? getScopedObserver(transport)
+  );
   return mockSDKSuccess(value);
 };
 
@@ -311,6 +317,134 @@ describe('paging', () => {
       expect(paged.offset).toEqual(0);
       expect(paged.limit).toEqual(3);
       expect(paged.total).toEqual(totalCount);
+    });
+  });
+
+  describe('concurrent paging', () => {
+    it('isolates Link headers and pages across concurrent pager and pageAll calls without mutating transport.observer', async () => {
+      const concurrentSettings = new ApiSettings({
+        base_url: 'https://mocked.looker.com',
+      });
+      const concurrentTransport = new BrowserTransport(concurrentSettings);
+      const concurrentSession = new MockSession(
+        'mocked',
+        concurrentSettings,
+        concurrentTransport
+      );
+      const concurrentSdk = new APIMethods(concurrentSession, '4.0');
+      concurrentSdk.apiVersion = '4.0';
+      concurrentSdk.apiPath = `${concurrentSettings.base_url}/api/4.0`;
+
+      const observedUrls: string[] = [];
+      const userObserver = (raw: IRawResponse) => {
+        observedUrls.push(raw.url);
+        return raw;
+      };
+      concurrentTransport.observer = userObserver;
+
+      const makePageResponse = (
+        url: string,
+        rows: string[],
+        total: number,
+        next?: string
+      ): IRawResponse => ({
+        method: 'GET',
+        ok: true,
+        body: JSON.stringify(rows),
+        headers: {
+          ...(next ? { [LinkHeader]: `<${next}>; rel="next"` } : {}),
+          [TotalCountHeader]: `${total}`,
+        },
+        statusCode: 200,
+        statusMessage: 'OK',
+        contentType: 'application/json',
+        url,
+        requestStarted: 1000,
+        responseCompleted: 2000,
+      });
+
+      const aPage1Url =
+        'https://mocked.looker.com/api/4.0/dashboards/search?limit=2&offset=0';
+      const aPage2Url =
+        'https://mocked.looker.com/api/4.0/dashboards/search?limit=2&offset=2';
+      const bPage1Url =
+        'https://mocked.looker.com/api/4.0/looks/search?limit=3&offset=0';
+      const bPage2Url =
+        'https://mocked.looker.com/api/4.0/looks/search?limit=3&offset=3';
+
+      let resolveA1!: (res: IRawResponse) => void;
+      let resolveB1!: (res: IRawResponse) => void;
+      const a1Promise = new Promise<IRawResponse>(resolve => {
+        resolveA1 = resolve;
+      });
+      const b1Promise = new Promise<IRawResponse>(resolve => {
+        resolveB1 = resolve;
+      });
+
+      jest
+        .spyOn(concurrentTransport, 'retry')
+        .mockImplementation((req: IRawRequest) => {
+          const fullUrl = concurrentTransport.makeUrl(
+            req.path,
+            req.options ?? concurrentSettings,
+            req.queryParams
+          );
+          if (fullUrl === aPage1Url) return a1Promise;
+          if (fullUrl === bPage1Url) return b1Promise;
+          if (fullUrl === aPage2Url) {
+            return Promise.resolve(makePageResponse(aPage2Url, ['a3'], 3));
+          }
+          if (fullUrl === bPage2Url) {
+            return Promise.resolve(
+              makePageResponse(bPage2Url, ['b4', 'b5'], 5)
+            );
+          }
+          throw new Error(`Unexpected URL: ${fullUrl}`);
+        });
+
+      const aPages: string[][] = [];
+      const bPages: string[][] = [];
+
+      const runA = pageAll<string[], any>(
+        concurrentSdk,
+        () => concurrentSdk.get('/dashboards/search', { limit: 2, offset: 0 }),
+        page => {
+          aPages.push(page);
+          return page;
+        }
+      );
+      const runB = pageAll<string[], any>(
+        concurrentSdk,
+        () => concurrentSdk.get('/looks/search', { limit: 3, offset: 0 }),
+        page => {
+          bPages.push(page);
+          return page;
+        }
+      );
+
+      // Shared transport.observer must remain untouched while both requests are in flight
+      expect(concurrentTransport.observer).toBe(userObserver);
+
+      // Resolve B before A to verify out-of-order completion cannot cross-contaminate
+      resolveB1(makePageResponse(bPage1Url, ['b1', 'b2', 'b3'], 5, bPage2Url));
+      await new Promise(resolve => setTimeout(resolve, 10));
+      resolveA1(makePageResponse(aPage1Url, ['a1', 'a2'], 3, aPage2Url));
+
+      const [pagedA, pagedB] = await Promise.all([runA, runB]);
+
+      expect(aPages).toEqual([['a1', 'a2'], ['a3']]);
+      expect(bPages).toEqual([
+        ['b1', 'b2', 'b3'],
+        ['b4', 'b5'],
+      ]);
+      expect(pagedA.total).toEqual(3);
+      expect(pagedA.limit).toEqual(2);
+      expect(pagedB.total).toEqual(5);
+      expect(pagedB.limit).toEqual(3);
+      expect(concurrentTransport.observer).toBe(userObserver);
+      expect(observedUrls.sort()).toEqual(
+        [aPage1Url, aPage2Url, bPage1Url, bPage2Url].sort()
+      );
     });
   });
 });

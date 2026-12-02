@@ -29,8 +29,10 @@ import type { ITransportSettings } from './transport';
 import {
   ResponseMode,
   encodeParam,
+  observeResponse,
   responseMode,
   mergeOptions,
+  verifySsl,
 } from './transport';
 import { DelimArray } from './delimArray';
 import { DefaultSettings } from './apiSettings';
@@ -97,5 +99,31 @@ describe('Transport', () => {
     expect(encodeParam({ created_date: 'this year to second' })).toEqual(
       '%7B%22created_date%22%3A%22this%20year%20to%20second%22%7D'
     );
+  });
+
+  it('verifySsl defaults to true when omitted or undefined', () => {
+    expect(verifySsl()).toEqual(true);
+    expect(verifySsl({})).toEqual(true);
+    expect(verifySsl({ verify_ssl: undefined })).toEqual(true);
+    expect(verifySsl({ verify_ssl: true })).toEqual(true);
+    expect(verifySsl({ verify_ssl: false })).toEqual(false);
+  });
+
+  it('observeResponse invokes transport observer before per-request observer', () => {
+    const order: string[] = [];
+    const raw = { url: 'https://example.com' } as any;
+    const result = observeResponse(
+      raw,
+      r => {
+        order.push('transport');
+        return r;
+      },
+      r => {
+        order.push('request');
+        return r;
+      }
+    );
+    expect(result).toBe(raw);
+    expect(order).toEqual(['transport', 'request']);
   });
 });

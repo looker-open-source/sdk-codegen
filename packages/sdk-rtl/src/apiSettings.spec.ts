@@ -134,5 +134,47 @@ describe('SDK configuration', () => {
         strBadConfiguration
       );
     });
+
+    it('defaults verify_ssl to true for undefined, empty, or unrecognized values', () => {
+      expect(
+        new ApiSettings({ base_url: 'base', verify_ssl: undefined }).verify_ssl
+      ).toEqual(true);
+      expect(
+        new ApiSettings({
+          base_url: 'base',
+          verify_ssl: '' as unknown as boolean,
+        }).verify_ssl
+      ).toEqual(true);
+      expect(
+        new ApiSettings({
+          base_url: 'base',
+          verify_ssl: '   ' as unknown as boolean,
+        }).verify_ssl
+      ).toEqual(true);
+      expect(
+        new ApiSettings({
+          base_url: 'base',
+          verify_ssl: 'invalid' as unknown as boolean,
+        }).verify_ssl
+      ).toEqual(true);
+      expect(
+        new ApiSettings({
+          base_url: 'base',
+          verify_ssl: ' true ' as unknown as boolean,
+        }).verify_ssl
+      ).toEqual(true);
+      expect(
+        new ApiSettings({
+          base_url: 'base',
+          verify_ssl: ' false ' as unknown as boolean,
+        }).verify_ssl
+      ).toEqual(false);
+      expect(
+        new ApiSettings({
+          base_url: 'base',
+          verify_ssl: '0' as unknown as boolean,
+        }).verify_ssl
+      ).toEqual(false);
+    });
   });
 });

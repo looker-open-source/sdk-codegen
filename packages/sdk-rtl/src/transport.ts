@@ -340,6 +340,8 @@ export interface ITransportSettings {
   waitHandler?: Waitable;
   /** abort controller signal customization */
   signal?: AbortSignal;
+  /** optional per-request observer lambda to process raw responses */
+  observer?: RawObserver;
 }
 
 /** Transport plug-in interface */
@@ -882,12 +884,79 @@ export function retryError(response: IRawResponse): IRawResponse {
 }
 
 /**
+ * Compose two optional raw response observers in order.
+ * @param first observer invoked first
+ * @param second observer invoked second
+ */
+export function composeObservers(
+  first?: RawObserver,
+  second?: RawObserver
+): RawObserver | undefined {
+  if (!first) return second;
+  if (!second || first === second) return first;
+  return (response: IRawResponse) => second(first(response));
+}
+
+/**
+ * Invoke the transport-level observer (if any) followed by the per-request observer (if any).
+ * @param response raw HTTP response
+ * @param transportObserver shared transport observer
+ * @param requestObserver per-request observer
+ */
+export function observeResponse(
+  response: IRawResponse,
+  transportObserver?: RawObserver,
+  requestObserver?: RawObserver
+): IRawResponse {
+  const observer = composeObservers(transportObserver, requestObserver);
+  return observer ? observer(response) : response;
+}
+
+const scopedRequestObservers = new WeakMap<ITransport, RawObserver>();
+
+/**
+ * Bind a per-request observer for synchronous request dispatch on a transport
+ * without mutating the shared `transport.observer` property.
+ */
+export function withScopedObserver<T>(
+  transport: ITransport,
+  observer: RawObserver,
+  fn: () => T
+): T {
+  const previous = scopedRequestObservers.get(transport);
+  const composed = composeObservers(previous, observer);
+  if (composed) {
+    scopedRequestObservers.set(transport, composed);
+  }
+  try {
+    return fn();
+  } finally {
+    if (previous) {
+      scopedRequestObservers.set(transport, previous);
+    } else {
+      scopedRequestObservers.delete(transport);
+    }
+  }
+}
+
+/**
+ * Retrieve any active synchronous scoped observer bound for a transport.
+ */
+export function getScopedObserver(
+  transport?: ITransport
+): RawObserver | undefined {
+  return transport ? scopedRequestObservers.get(transport) : undefined;
+}
+
+/**
  * should the request verify SSL?
  * @param options Defaults to the instance options values
  * @returns true (the default) if the request should require full SSL verification
  */
-export function verifySsl(options?: Partial<ITransportSettings>) {
-  return options && 'verify_ssl' in options ? options.verify_ssl : true;
+export function verifySsl(options?: Partial<ITransportSettings>): boolean {
+  return options && options.verify_ssl !== undefined
+    ? Boolean(options.verify_ssl)
+    : true;
 }
 
 /**

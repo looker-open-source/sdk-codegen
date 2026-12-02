@@ -37,8 +37,10 @@ import type {
 import {
   ResponseMode,
   canRetry,
+  getScopedObserver,
   initResponse,
   isErrorLike,
+  observeResponse,
   pauseForRetry,
   responseMode,
   retryError,
@@ -256,6 +258,7 @@ export class BrowserTransport extends BaseTransport {
     authenticator?: Authenticator,
     options?: Partial<ITransportSettings>
   ): Promise<IRawResponse> {
+    const requestObserver = options?.observer ?? getScopedObserver(this);
     const response = await this.retry({
       method,
       path,
@@ -264,7 +267,7 @@ export class BrowserTransport extends BaseTransport {
       authenticator,
       options,
     });
-    return this.observer ? this.observer(response) : response;
+    return observeResponse(response, this.observer, requestObserver);
   }
 
   /**

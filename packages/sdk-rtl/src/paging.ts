@@ -28,9 +28,10 @@ import type {
   IAPIMethods,
   IRawResponse,
   ITransportSettings,
+  RawObserver,
   SDKResponse,
 } from './transport';
-import { sdkOk } from './transport';
+import { composeObservers, sdkOk, withScopedObserver } from './transport';
 import type { BaseTransport } from './baseTransport';
 
 export const LinkHeader = 'Link';
@@ -48,9 +49,9 @@ interface ILength {
 }
 
 /** Result paging function call */
-export type PagingFunc<TSuccess, TError> = () => Promise<
-  SDKResponse<TSuccess, TError>
->;
+export type PagingFunc<TSuccess, TError> = (
+  options?: Partial<ITransportSettings>
+) => Promise<SDKResponse<TSuccess, TError>>;
 
 /** Page link structure */
 export interface IPageLink {
@@ -244,25 +245,21 @@ export class Paging<TSuccess extends ILength, TError>
     this.transport = sdk.authSession.transport as BaseTransport;
   }
 
-  private async rawCatch(func: () => any) {
-    let raw: IRawResponse = {} as IRawResponse;
-    const saved = this.transport.observer;
-    try {
-      // Capture the raw request for header parsing
-      this.transport.observer = (response: IRawResponse) => {
-        if (saved) {
-          // Chain the observer
-          response = saved(response);
-        }
-        raw = response;
-        return response;
-      };
-      this.items = await sdkOk(func());
-    } finally {
-      // Restore the previous observer (if any)
-      this.transport.observer = saved;
-    }
-    if (Object.keys(raw).length === 0 || Object.keys(raw.headers).length === 0)
+  private async rawCatch(func: PagingFunc<TSuccess, TError>) {
+    let raw: IRawResponse | undefined;
+    const captureObserver: RawObserver = (response: IRawResponse) => {
+      raw = response;
+      return response;
+    };
+    const callOptions: Partial<ITransportSettings> = {
+      ...this.options,
+      observer: composeObservers(this.options?.observer, captureObserver),
+    };
+    const promise = withScopedObserver(this.transport, captureObserver, () =>
+      func(callOptions)
+    );
+    this.items = await sdkOk(promise);
+    if (!raw || Object.keys(raw.headers).length === 0)
       return Promise.reject(new Error('No paging headers were found'));
     this.parse(raw);
     return this;

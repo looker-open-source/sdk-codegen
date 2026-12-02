@@ -19,6 +19,7 @@ import type {
 import {
   AuthSession,
   AuthToken,
+  encodeParam,
   encodeParams,
   sdkError,
 } from '@looker/sdk-rtl';
@@ -26,6 +27,30 @@ import { NodeTransport } from './nodeTransport';
 
 const strPost: HttpMethod = 'POST';
 const strDelete: HttpMethod = 'DELETE';
+
+const encodeSudoId = (sudoId: string): string => {
+  const trimmed = sudoId.trim();
+  if (!trimmed) {
+    throw sdkError({ message: 'Invalid sudo user id' });
+  }
+  let decoded = trimmed;
+  try {
+    decoded = decodeURIComponent(trimmed);
+  } catch (e) {
+    if (!(e instanceof URIError)) {
+      throw e;
+    }
+  }
+  if (
+    decoded === '.' ||
+    decoded === '..' ||
+    decoded.includes('/') ||
+    decoded.includes('\\')
+  ) {
+    throw sdkError({ message: 'Invalid sudo user id' });
+  }
+  return encodeParam(trimmed);
+};
 
 export class NodeSession extends AuthSession {
   private readonly apiPath: string = '/api/4.0';
@@ -100,12 +125,9 @@ export class NodeSession extends AuthSession {
    *
    */
   async login(sudoId?: string | number) {
-    if (sudoId || sudoId !== this.sudoId || !this.isAuthenticated()) {
-      if (sudoId) {
-        await this._login(sudoId.toString());
-      } else {
-        await this._login();
-      }
+    const targetId = sudoId !== undefined ? sudoId.toString() : '';
+    if (targetId || targetId !== this.sudoId || !this.isAuthenticated()) {
+      await this._login(targetId || undefined);
     }
     return this.activeToken;
   }
@@ -141,10 +163,12 @@ export class NodeSession extends AuthSession {
 
   // internal login method that manages default auth token and sudo workflow
   private async _login(newId?: string) {
+    const targetSudoId = newId || '';
+    const encodedSudoId = targetSudoId ? encodeSudoId(targetSudoId) : '';
+
     // for linty freshness, always logout sudo if set
     await this.sudoLogout();
 
-    const targetSudoId = newId || '';
     if (targetSudoId !== this.sudoId) {
       // Assign new requested sudo id
       this.sudoId = targetSudoId;
@@ -182,11 +206,12 @@ export class NodeSession extends AuthSession {
     }
 
     if (this.sudoId) {
+      const sudoPathId = encodedSudoId || encodeSudoId(this.sudoId);
       // Use the API user auth to sudo
       const token = this._authToken;
       const promise = this.transport.request<IAccessToken, IError>(
         strPost,
-        encodeURI(`${this.apiPath}/login/${this.sudoId}`),
+        `${this.apiPath}/login/${sudoPathId}`,
         null,
         null,
         // ensure the auth token is included in the sudo request
@@ -200,6 +225,12 @@ export class NodeSession extends AuthSession {
       );
 
       const accessToken = await this.ok(promise);
+      if (!accessToken || !accessToken.access_token) {
+        this._sudoToken.reset();
+        throw sdkError({
+          message: 'Sudo login response did not include an access_token',
+        });
+      }
 
       this._sudoToken.setToken(accessToken);
     }

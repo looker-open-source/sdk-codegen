@@ -103,12 +103,16 @@ export const readEnvConfig = (envPrefix: string) => {
   const configMap = ApiConfigMap(envPrefix);
   Object.keys(configMap).forEach(key => {
     const envKey = configMap[key];
-    if (process.env[envKey] !== undefined) {
+    const rawVal = process.env[envKey];
+    if (rawVal !== undefined) {
       // Value exists. Map environment variable keys to config variable keys
       const val =
         key === 'base_url' || key === 'looker_url'
-          ? stripTrailingSlashes(process.env[envKey])
-          : unquote(process.env[envKey]);
+          ? stripTrailingSlashes(rawVal)
+          : unquote(rawVal);
+      if (key === 'verify_ssl' && val.trim() === '') {
+        return;
+      }
       values[key] = val;
     }
   });
@@ -183,7 +187,7 @@ export class NodeSettings extends ApiSettings {
       } else {
         settings = contents;
       }
-      settings = { ...readEnvConfig(envPrefix), ...settings };
+      settings = { ...settings, ...readEnvConfig(envPrefix) };
     } else {
       settings = readEnvConfig(envPrefix) as IApiSettings;
     }
