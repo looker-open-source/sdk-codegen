@@ -6,38 +6,48 @@ on:
     types: published
 
   workflow_dispatch:
-    inputs:
-      ref:
-        description: 'commit/tag/branch to release from'
-        required: true
 
-permissions: read-all
+permissions: {}
 
 jobs:
-  publish:
+  build:
     permissions:
       contents: read
-      id-token: write
     if: >
-      (github.event.inputs) ||
-      (startsWith(github.event.release.tag_name, 'sdk-codegen-all') &&
+      (github.event_name == 'workflow_dispatch') ||
+      (github.event_name == 'release' &&
+      startsWith(github.event.release.tag_name, 'sdk-codegen-all') &&
       !github.event.release.draft &&
       !github.event.release.prerelease)
     runs-on: ubuntu-latest
+    outputs:
+      has_packages: ${{ steps.pack.outputs.has_packages }}
     env:
       LOOKERSDK_BASE_URL: https://localhost:20000
       LOOKERSDK_VERIFY_SSL: false
       LOOKERSDK_CLIENT_ID: ${{ secrets.LOOKERSDK_CLIENT_ID }}
       LOOKERSDK_CLIENT_SECRET: ${{ secrets.LOOKERSDK_CLIENT_SECRET }}
-      WIF_PROVIDER: 'projects/305452601764/locations/global/workloadIdentityPools/builders/providers/github'
-      EXIT_GATE_AR_URL: 'https://us-npm.pkg.dev/oss-exit-gate-prod/looker-sdk-codegen--npm/'
-      EXIT_GATE_MANIFEST_GCS: 'gs://oss-exit-gate-prod-projects-bucket/looker-sdk-codegen/npm/manifests'
     steps:
+      - name: Verify release ref
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Manual releases must be dispatched from refs/heads/main (got ${GITHUB_REF})."
+          exit 1
+
       - name: Clone repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ github.event.release.tag_name || github.event.inputs.ref }}
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'release' && format('refs/tags/{0}', github.event.release.tag_name) || github.sha }}
+
+      - name: Verify release commit is on main
+        run: |
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+            echo "::error::Release commit $(git rev-parse HEAD) is not an ancestor of origin/main."
+            exit 1
+          fi
 
       - name: Authenticate to Google Cloud (CI Docker Image Pull)
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
@@ -61,6 +71,21 @@ jobs:
         env:
           PRIMARY_LOOKER_VERSION: ${{ fromJson(vars.PRIMARY_LOOKER_VERSION)[0] }}
 
+      - name: Clean up Docker registry credentials
+        run: |
+          rm -f \
+            "${GOOGLE_APPLICATION_CREDENTIALS:-}" \
+            "${GOOGLE_GHA_CREDS_PATH:-}" \
+            "${CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE:-}" \
+            "$HOME/.docker/config.json"
+          rm -rf "$HOME/.config/gcloud"
+          {
+            echo "GOOGLE_APPLICATION_CREDENTIALS="
+            echo "GOOGLE_GHA_CREDS_PATH="
+            echo "CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE="
+            echo "CLOUDSDK_CORE_PROJECT="
+          } >> "$GITHUB_ENV"
+
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -69,7 +94,7 @@ jobs:
 
       - name: Install dependencies and build
         run: |
-          yarn
+          yarn --pure-lockfile
           yarn build
           yarn dedupe:ci
 
@@ -91,25 +116,16 @@ jobs:
         run: |
           ${GITHUB_WORKSPACE}/.github/scripts/wait_for_looker.sh
 
-      - name: Authenticate to Google Cloud (OSS Exit Gate WIF)
-        id: exit_gate_auth
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
-        with:
-          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+      - name: Run prepublishOnly checks
+        run: yarn prepublishOnly
 
-      - name: Stage and trigger OSS Exit Gate NPM release
-        env:
-          ACCESS_TOKEN: ${{ steps.exit_gate_auth.outputs.auth_token }}
-          RUN_ID: ${{ github.run_id }}
-          RUN_ATTEMPT: ${{ github.run_attempt }}
+      - name: Pack unpublished packages
+        id: pack
         run: |
           set -euo pipefail
-          trap 'rm -f "$HOME/.npmrc" manifest.json' EXIT
+          mkdir -p release-artifacts
 
-          # 1. Run root prepublishOnly check (jest packages/sdk-rtl)
-          yarn prepublishOnly
-
-          # 2. Identify non-private @looker/* packages not yet published on registry.npmjs.org
+          # Identify non-private @looker/* packages not yet published on registry.npmjs.org
           UNPUBLISHED_PKGS="[]"
           for pkg_json in packages/*/package.json; do
             PRIVATE=$(jq -r '.private // false' "$pkg_json")
@@ -121,27 +137,104 @@ jobs:
               continue
             fi
 
-            # Check public npm registry before configuring AR .npmrc
             if npm view "${NAME}@${VERSION}" version --registry https://registry.npmjs.org >/dev/null 2>&1; then
               echo "Skipping ${NAME}@${VERSION} (already published on npmjs.org)"
             else
-              echo "Queueing ${NAME}@${VERSION} for staging"
+              echo "Packing ${NAME}@${VERSION} from ${PKG_DIR}"
+              TARBALL=$(npm pack "./${PKG_DIR}" --pack-destination release-artifacts --silent | tail -n 1)
+              if [[ -z "$TARBALL" || ! -f "release-artifacts/${TARBALL}" ]]; then
+                echo "::error::Failed to pack ${PKG_DIR}"
+                exit 1
+              fi
               SHORT_NAME="${NAME#@looker/}"
               UNPUBLISHED_PKGS=$(jq -c \
-                --arg dir "$PKG_DIR" \
                 --arg name "$SHORT_NAME" \
                 --arg version "$VERSION" \
-                '. + [{dir: $dir, name: $name, version: $version}]' <<< "$UNPUBLISHED_PKGS")
+                --arg tarball "$TARBALL" \
+                '. + [{name: $name, version: $version, tarball: $tarball}]' <<< "$UNPUBLISHED_PKGS")
             fi
           done
 
           COUNT=$(jq 'length' <<< "$UNPUBLISHED_PKGS")
           if [[ "$COUNT" -eq 0 ]]; then
             echo "All package versions are already published on npmjs.org. Nothing to release."
+            echo "has_packages=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          # 3. Configure .npmrc for OSS Exit Gate Artifact Registry
+          jq -n --argjson pkgs "$UNPUBLISHED_PKGS" '{
+            packages: $pkgs
+          }' > release-artifacts/packages.json
+
+          echo "has_packages=true" >> "$GITHUB_OUTPUT"
+          echo "Packed ${COUNT} package(s):"
+          cat release-artifacts/packages.json
+
+      - name: Upload release artifacts
+        if: steps.pack.outputs.has_packages == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-release-artifacts
+          path: release-artifacts/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: needs.build.outputs.has_packages == 'true'
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    env:
+      WIF_PROVIDER: 'projects/305452601764/locations/global/workloadIdentityPools/builders/providers/github'
+      EXIT_GATE_AR_URL: 'https://us-npm.pkg.dev/oss-exit-gate-prod/looker-sdk-codegen--npm/'
+      EXIT_GATE_MANIFEST_GCS: 'gs://oss-exit-gate-prod-projects-bucket/looker-sdk-codegen/npm/manifests'
+    steps:
+      - name: Download release artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-release-artifacts
+          path: release-artifacts/
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.x
+          package-manager-cache: false
+
+      - name: Authenticate to Google Cloud (OSS Exit Gate WIF)
+        id: exit_gate_auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Stage and trigger OSS Exit Gate NPM release
+        env:
+          ACCESS_TOKEN: ${{ steps.exit_gate_auth.outputs.auth_token }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          trap 'rm -f "$HOME/.npmrc" manifest.json' EXIT
+
+          if [[ ! -f release-artifacts/packages.json ]]; then
+            echo "::error::Missing release-artifacts/packages.json"
+            exit 1
+          fi
+
+          UNPUBLISHED_PKGS=$(jq -c '.packages' release-artifacts/packages.json)
+          COUNT=$(jq 'length' <<< "$UNPUBLISHED_PKGS")
+          if [[ "$COUNT" -eq 0 ]]; then
+            echo "No packages to release."
+            exit 0
+          fi
+
+          # Configure .npmrc for OSS Exit Gate Artifact Registry
           AR_HOST_PATH="${EXIT_GATE_AR_URL#https:}"
           AR_HOST_PATH="${AR_HOST_PATH%/}/"
           umask 077
@@ -150,14 +243,19 @@ jobs:
             "${AR_HOST_PATH}:_authToken=${ACCESS_TOKEN}" \
             "${AR_HOST_PATH}:always-auth=true" > "$HOME/.npmrc"
 
-          # 4. Stage only the new package versions to the OSS Exit Gate Artifact Registry
+          # Stage pre-built tarballs to the OSS Exit Gate Artifact Registry
           for row in $(jq -r '.[] | @base64' <<< "$UNPUBLISHED_PKGS"); do
-            PKG_DIR=$(base64 --decode <<< "$row" | jq -r '.dir')
-            echo "Staging ${PKG_DIR} to ${EXIT_GATE_AR_URL}..."
-            npm publish "./${PKG_DIR}" --registry "${EXIT_GATE_AR_URL}"
+            TARBALL=$(base64 --decode <<< "$row" | jq -r '.tarball')
+            TARBALL_PATH="release-artifacts/${TARBALL}"
+            if [[ "$TARBALL" == */* || ! -f "$TARBALL_PATH" ]]; then
+              echo "::error::Invalid or missing tarball: ${TARBALL}"
+              exit 1
+            fi
+            echo "Staging ${TARBALL_PATH} to ${EXIT_GATE_AR_URL}..."
+            npm publish "./${TARBALL_PATH}" --ignore-scripts --registry "${EXIT_GATE_AR_URL}"
           done
 
-          # 5. Generate and upload manifest.json to trigger OSS Exit Gate
+          # Generate and upload manifest.json to trigger OSS Exit Gate
           jq -n --argjson pkgs "$UNPUBLISHED_PKGS" '{
             publish_all: false,
             publishing_groups: [
