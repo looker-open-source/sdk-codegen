@@ -352,9 +352,15 @@ A fetch proxy object can also be created with a base URL and a pre initialized i
 **Note on cookies returned by the external API:** The `credentials` property of the `init` argument needs to be set to `include`
 in order for any cookies associated with the external API server to be sent with the request. Use the `createFetchProxy` to populate the credentials value for all requests.
 
+**Note on cancellation (`AbortSignal`):** Both `fetchProxy` and `serverProxy` accept an optional `signal` (`AbortSignal`) property on `init`. When `signal` is provided, the SDK strips it from the serialized request payload, forwards it to Chatty with `propagateSignal: true`, and disables Chatty's default timeout (so you control timeouts/cancellation via the signal). Note that cancelling the underlying upstream HTTP request requires Looker host support; on hosts without signal propagation support, the extension-side promise still rejects immediately on abort.
+
+**Note on streaming responses (SSE):** `fetchProxy` and `serverProxy` buffer the full response (`json` or `text`) and do not support streaming responses such as Server-Sent Events (SSE). For streaming endpoints listed in `external_api_urls`, extensions can use `serverProxy` to mint a short-lived token and then call the browser's native `fetch()` directly from the extension frame (note that sandboxed extension iframes send `Origin: null`, so the target server's CORS policy must allow it).
+
 #### Server proxy
 
 A server proxy mechanism has been provided purely to allow secret keys to be stored safely and securely in the Looker server. The server proxy should only be used to get ephemeral access tokens. The OAUTH2 PKCE flow uses the server proxy to get an access token but the implementation is flexible enough to support non OAUTH2 flows. For instance, an external API endpoint could be created that given a secret key and some kind of identification of the extension user, it will return an access token. That access token could be a JWT token and can subsequently be used with the fetchProxy functionality. Note that it is down to the external APIs to enforce and verify that the access tokens are valid.
+
+**Note on timeout limit:** `serverProxy` calls are proxied through Looker's backend HTTP client (`Net::HTTP`), which enforces a ~60-second read timeout that is not configurable via `chattyTimeout`. Do not use `serverProxy` for long-running or streaming requests; use it only for short-lived secret/token exchanges.
 
 ```ts
     const response = await extensionSDK.serverProxy(

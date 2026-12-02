@@ -534,6 +534,14 @@ export interface FetchCustomParameters {
    * desired.
    */
   credentials?: 'omit' | 'same-origin' | 'include';
+  /**
+   * Optional AbortSignal to cancel the proxy request.
+   * When provided, the signal is forwarded to Chatty with `propagateSignal: true`
+   * (stripped from the serialized `init` payload) and disables the default Chatty timeout.
+   * Note: cancelling the underlying upstream HTTP request requires Looker host support;
+   * on hosts without signal propagation support, the extension-side promise still rejects immediately.
+   */
+  signal?: AbortSignal;
 }
 
 /**
@@ -767,8 +775,11 @@ export interface ExtensionSDK {
    * Protocol MUST be https.
    * Entitlements must be defined for the extension in the manifest application in order to use this feature.
    * At a minimum, the domain and top level domain must be specified in the entitlements.
+   * Note: `fetchProxy` returns a single buffered response (`json` or `text`) and does not support
+   * streaming responses (such as Server-Sent Events). Pass `init.signal` (`AbortSignal`) to cancel
+   * a request; when provided, the default Chatty timeout is disabled.
    * @param resource url to call
-   * @param init. object containing custom parameters for fetch.
+   * @param init. object containing custom parameters for fetch (including optional `signal`).
    * @param responseBodyType indicates how to handle the response body. If omitted an attempt will be made
    *                         to determine how to handle the response body based upon the content type of the
    *                         response. Ultimately it defaults to a text response.
@@ -784,14 +795,18 @@ export interface ExtensionSDK {
    * through the Looker instance. This allows the request to be embedded with secret keys stored
    * in the Looker server. This method should only be used for secret key/token exchange calls
    * as it adds additional overhead to the external API (network and competing for resources on
-   * the Looker server). Note that there is no server proxy equivalent to createFetchProxy.
+   * the Looker server) and is subject to Looker's backend HTTP read timeout (~60 seconds, not
+   * configurable via `chattyTimeout`). Note that there is no server proxy equivalent to createFetchProxy.
+   * `serverProxy` returns a single buffered response (`json` or `text`) and does not support
+   * streaming responses. Pass `init.signal` (`AbortSignal`) to cancel a request; when provided,
+   * the default Chatty timeout is disabled.
    * Entitlements must be defined for the extension in the manifest application in order to use this feature.
    * At a minimum, the domain and top level domain must be specified in the entitlements.
    * The Looker server will examine the request URL, headers amd body for handlebar ({{ KEY_NAME }}) expressions.
    * If found, the expression will be substituted with key values obtained from user attributes where the user
    * attribute is a combination of EXTENSION_ID::KEY_NAME.
    * @param resource url to call
-   * @param init. object containing custom parameters for server call.
+   * @param init. object containing custom parameters for server call (including optional `signal`).
    * @param responseBodyType indicates how to handle the response body. If omitted an attempt will be made
    *                         to determine how to handle the response body based upon the content type of the
    *                         response. Ultimately it defaults to a text response.
