@@ -394,3 +394,87 @@ def test_expired_sudo_full_logout_logs_out_active_api_token(config_file):
     assert len(seen_calls) == 1
     assert seen_calls[0][0] == transport.HttpMethod.DELETE
     assert seen_calls[0][1].endswith("/api/logout")
+
+
+@pytest.mark.parametrize(
+    "invalid_sudo_id",
+    [
+        "",
+        "   ",
+        ".",
+        "..",
+        "%2e%2e",
+        "invalid/id",
+        "../other",
+        "invalid\\id",
+        "foo%2Fbar",
+    ],
+)
+def test_sudo_login_rejects_invalid_sudo_id(config_file, invalid_sudo_id):
+    settings = api_settings.ApiSettings(filename=config_file, env_prefix="LOOKERSDK")
+    seen_calls = []
+
+    class RecordingTransport(MockTransport):
+        def request(self, method, path, *args, **kwargs):
+            seen_calls.append((method, path))
+            return super().request(method, path, *args, **kwargs)
+
+    session = auth.AuthSession(
+        settings, RecordingTransport(), serialize.deserialize40, "4.0"
+    )
+    with pytest.raises(error.SDKError, match="Invalid sudo user id"):
+        session.login_user(invalid_sudo_id)  # type: ignore
+
+    assert session._sudo_id is None
+    assert not session.is_sudo_authenticated
+    assert seen_calls == []
+
+
+def test_sudo_login_encodes_sudo_id_path_segment(config_file):
+    settings = api_settings.ApiSettings(filename=config_file, env_prefix="LOOKERSDK")
+    seen_paths = []
+
+    class CustomSudoTransport(MockTransport):
+        def request(
+            self,
+            method,
+            path,
+            query_params=None,
+            body=None,
+            authenticator=None,
+            transport_options=None,
+        ):
+            seen_paths.append(path)
+            if authenticator:
+                authenticator(transport_options)
+            if method == transport.HttpMethod.POST and "/login/" in path:
+                payload = json.dumps(
+                    {
+                        "access_token": "UserAccessToken",
+                        "token_type": "Bearer",
+                        "expires_in": 3600,
+                    }
+                ).encode("utf-8")
+                return transport.Response(
+                    ok=True,
+                    value=payload,
+                    response_mode=transport.ResponseMode.STRING,
+                )
+            return super().request(
+                method,
+                path,
+                query_params=query_params,
+                body=body,
+                authenticator=None,
+                transport_options=transport_options,
+            )
+
+    session = auth.AuthSession(
+        settings, CustomSudoTransport(), serialize.deserialize40, "4.0"
+    )
+    session.login_user("user?tab=1#top")  # type: ignore
+    assert session.is_sudo_authenticated
+    assert seen_paths == [
+        "https://host1.looker.com:19999/api/4.0/login/user%3Ftab%3D1%23top",
+        "https://host1.looker.com:19999/api/4.0/login",
+    ]

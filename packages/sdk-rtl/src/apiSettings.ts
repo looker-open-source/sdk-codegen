@@ -26,12 +26,7 @@
 
 import type { ITransportSettings } from './transport';
 import { agentPrefix, defaultTimeout } from './transport';
-import {
-  boolDefault,
-  isTrue,
-  stripTrailingSlashes,
-  unquote,
-} from './constants';
+import { boolDefault, stripTrailingSlashes, unquote } from './constants';
 
 /** Used for reading configuration name/value pairs */
 export interface IValueSettings {
@@ -128,8 +123,9 @@ export const ValueSettings = (
   settings.base_url =
     stripTrailingSlashes(configValue(values, 'base_url', envKey)) ||
     settings.base_url;
+  const verifySslVal = configValue(values, 'verify_ssl', envKey);
   settings.verify_ssl = boolDefault(
-    configValue(values, 'verify_ssl', envKey),
+    typeof verifySslVal === 'string' ? verifySslVal.trim() : verifySslVal,
     true
   );
   settings.agentTag = `TS-SDK`;
@@ -157,7 +153,7 @@ export class ApiSettings implements IApiSettings {
         : this.base_url;
     this.verify_ssl =
       'verify_ssl' in settings
-        ? isTrue(unquote(settings.verify_ssl?.toString()))
+        ? boolDefault(unquote(settings.verify_ssl?.toString()).trim(), true)
         : this.verify_ssl;
     this.timeout =
       'timeout' in settings

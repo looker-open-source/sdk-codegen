@@ -171,6 +171,52 @@ describe('NodeSettings', () => {
       // process.env[strLookerTimeout] = config.testSection['timeout'] || defaultTimeout.toString()
       // process.env[strLookerVerifySsl] = verifySsl.toString()
     });
+
+    it('environment variables override values passed to NodeSettings constructor', () => {
+      const envKey = ApiConfigMap(envPrefix);
+      const prevTimeout = process.env[envKey.timeout];
+      const prevVerifySsl = process.env[envKey.verify_ssl];
+      const prevBaseUrl = process.env[envKey.base_url];
+      try {
+        process.env[envKey.base_url] = 'https://env.looker.com:19999';
+        process.env[envKey.timeout] = '90';
+        process.env[envKey.verify_ssl] = 'true';
+
+        const fromObject = new NodeSettings(envPrefix, {
+          base_url: 'https://ctor.looker.com:19999',
+          timeout: 15,
+          verify_ssl: false,
+        } as IApiSettings);
+        expect(fromObject.base_url).toEqual('https://env.looker.com:19999');
+        expect(fromObject.timeout).toEqual(90);
+        expect(fromObject.verify_ssl).toEqual(true);
+
+        const fromIni = new NodeSettings(envPrefix, mockIni);
+        expect(fromIni.base_url).toEqual('https://env.looker.com:19999');
+        expect(fromIni.timeout).toEqual(90);
+        expect(fromIni.verify_ssl).toEqual(true);
+      } finally {
+        process.env[envKey.timeout] = prevTimeout;
+        process.env[envKey.verify_ssl] = prevVerifySsl;
+        process.env[envKey.base_url] = prevBaseUrl;
+      }
+    });
+
+    it('ignores empty verify_ssl environment variable instead of disabling SSL verification', () => {
+      const envKey = ApiConfigMap(envPrefix);
+      const prevVerifySsl = process.env[envKey.verify_ssl];
+      try {
+        process.env[envKey.verify_ssl] = '';
+        const settingsEmpty = new NodeSettings(envPrefix);
+        expect(settingsEmpty.verify_ssl).toEqual(true);
+
+        process.env[envKey.verify_ssl] = '   ';
+        const settingsSpaces = new NodeSettings(envPrefix);
+        expect(settingsSpaces.verify_ssl).toEqual(true);
+      } finally {
+        process.env[envKey.verify_ssl] = prevVerifySsl;
+      }
+    });
   });
 
   describe('NodeSettingsIniFile', () => {

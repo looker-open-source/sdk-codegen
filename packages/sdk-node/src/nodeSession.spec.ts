@@ -16,7 +16,12 @@ import type {
   IRequestProps,
   SDKResponse,
 } from '@looker/sdk-rtl';
-import { ApiSettings, DefaultSettings, StatusCode } from '@looker/sdk-rtl';
+import {
+  APIMethods,
+  ApiSettings,
+  DefaultSettings,
+  StatusCode,
+} from '@looker/sdk-rtl';
 import { NodeSession } from './nodeSession';
 import { NodeTransport } from './nodeTransport';
 
@@ -228,5 +233,135 @@ describe('NodeSession', () => {
       session.authenticate({ headers: {} } as IRequestProps)
     ).rejects.toThrow('Not found');
     expect(sudoAttempts).toEqual(2);
+  });
+
+  it('encodes sudoId as a single path segment and rejects invalid values', async () => {
+    const transport = new NodeTransport(settings);
+    const seenPaths: string[] = [];
+    jest
+      .spyOn(transport, 'request')
+      .mockImplementation(async (_method, path) => {
+        seenPaths.push(path);
+        if (path === '/api/4.0/login') {
+          return tokenResponse('api-token', 3600);
+        }
+        return tokenResponse('sudo-token', 900);
+      });
+
+    const session = new NodeSession(settings, transport);
+    for (const invalidId of [
+      '   ',
+      '.',
+      '..',
+      '%2e%2e',
+      'invalid/id',
+      '../other',
+      'invalid\\id',
+      'foo%2Fbar',
+    ]) {
+      await expect(session.login(invalidId)).rejects.toThrow(
+        /Invalid sudo user id/
+      );
+    }
+    expect(seenPaths).toEqual([]);
+    expect(session.sudoId).toEqual('');
+    expect(session.isAuthenticated()).toEqual(false);
+
+    await session.login('user-123');
+    expect(seenPaths).toEqual(['/api/4.0/login', '/api/4.0/login/user-123']);
+
+    seenPaths.length = 0;
+    await session.login('user?tab=1#top');
+    expect(seenPaths).toEqual([
+      '/api/4.0/logout',
+      '/api/4.0/login/user%3Ftab%3D1%23top',
+    ]);
+  });
+
+  it('throws and resets sudo token when sudo login response lacks access_token', async () => {
+    const transport = new NodeTransport(settings);
+    jest
+      .spyOn(transport, 'request')
+      .mockImplementation(async (_method, path) => {
+        if (path === '/api/4.0/login') {
+          return tokenResponse('api-token', 3600);
+        }
+        return {
+          ok: true,
+          value: { token_type: 'Bearer', expires_in: 900 },
+        } as SDKResponse<any, any>;
+      });
+
+    const session = new NodeSession(settings, transport);
+    await expect(session.login('user-123')).rejects.toThrow(
+      /did not include an access_token/
+    );
+    expect(session.sudoId).toEqual('user-123');
+    expect(session.isSudo()).toEqual(false);
+    expect(session.isAuthenticated()).toEqual(false);
+    expect(session.activeToken.access_token).toEqual('');
+  });
+
+  it('keeps sudo session unauthenticated if sudo re-auth fails during 401 retry', async () => {
+    const transport = new NodeTransport(settings);
+    let sudoCallCount = 0;
+    const userAuthHeaders: Array<string | undefined> = [];
+    jest
+      .spyOn(transport, 'request')
+      .mockImplementation(
+        async (
+          _method,
+          path,
+          _queryParams,
+          _body,
+          authenticator?: Authenticator
+        ) => {
+          try {
+            const props = authenticator
+              ? await authenticator({ headers: {} } as IRequestProps)
+              : ({ headers: {} } as IRequestProps);
+            if (path === '/api/4.0/login') {
+              return tokenResponse('api-token', 3600);
+            }
+            if (path === '/api/4.0/login/42') {
+              sudoCallCount += 1;
+              if (sudoCallCount === 1) {
+                return tokenResponse('sudo-42-initial', 900);
+              }
+              return {
+                ok: false,
+                error: { message: 'User disabled' },
+                statusCode: StatusCode.Forbidden,
+              } as SDKResponse<any, any>;
+            }
+            userAuthHeaders.push(props.headers.Authorization);
+            return {
+              ok: false,
+              error: { message: 'Requires authentication.' },
+              statusCode: StatusCode.Unauthorized,
+            } as SDKResponse<any, any>;
+          } catch (e: any) {
+            return {
+              ok: false,
+              error: { type: 'sdk_error', message: e.message },
+            } as SDKResponse<any, any>;
+          }
+        }
+      );
+
+    const session = new NodeSession(settings, transport);
+    await session.login('42');
+
+    const sdk = new APIMethods(session, '4.0');
+    sdk.apiVersion = '4.0';
+    sdk.apiPath = `${settings.base_url}/api/4.0`;
+
+    const res = await sdk.get('/user');
+    expect(res.ok).toEqual(false);
+    expect(userAuthHeaders).toEqual(['Bearer sudo-42-initial']);
+    expect(session.sudoId).toEqual('42');
+    expect(session.isAuthenticated()).toEqual(false);
+    expect(session.isSudo()).toEqual(false);
+    expect(session.activeToken.access_token).toEqual('');
   });
 });

@@ -166,7 +166,20 @@ class AuthSession:
         assert isinstance(access_token, auth_token.AccessToken)
         self.token = auth_token.AuthToken(access_token)
 
+    def _encode_sudo_id(self) -> str:
+        if self._sudo_id is None:
+            raise error.SDKError("Invalid sudo user id.")
+        raw = str(self._sudo_id).strip()
+        if not raw:
+            raise error.SDKError("Invalid sudo user id.")
+        decoded = urllib.parse.unquote(raw)
+        if decoded in (".", "..") or "/" in decoded or "\\" in decoded:
+            raise error.SDKError("Invalid sudo user id.")
+        return urllib.parse.quote(decoded, safe="")
+
     def _login_sudo(self, transport_options: transport.TransportOptions) -> None:
+        encoded_sudo_id = self._encode_sudo_id()
+
         def authenticator(
             transport_options: transport.TransportOptions,
         ) -> Dict[str, str]:
@@ -177,7 +190,7 @@ class AuthSession:
         response = self._ok(
             self.transport.request(
                 transport.HttpMethod.POST,
-                f"{self.settings.base_url.rstrip('/')}/api/{self.api_version}/login/{self._sudo_id}",
+                f"{self.settings.base_url.rstrip('/')}/api/{self.api_version}/login/{encoded_sudo_id}",
                 authenticator=authenticator,
                 transport_options=transport_options,
             )

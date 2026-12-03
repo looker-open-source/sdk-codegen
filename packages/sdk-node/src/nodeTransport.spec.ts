@@ -263,6 +263,17 @@ describe('NodeTransport TLS verification isolation', () => {
       { verify_ssl: true }
     );
     expect(overrideSecure.ok).toBe(false);
+
+    // Passing verify_ssl: undefined must not disable TLS verification
+    const overrideUndefined = await secureTransport.rawRequest(
+      'GET',
+      '/ping',
+      undefined,
+      undefined,
+      undefined,
+      { verify_ssl: undefined }
+    );
+    expect(overrideUndefined.ok).toBe(false);
   });
 
   it('isolates verify_ssl in stream() including per-request options', async () => {

@@ -35,7 +35,9 @@ import {
   BrowserTransport,
   ResponseMode,
   canRetry,
+  getScopedObserver,
   initResponse,
+  observeResponse,
   pauseForRetry,
   responseMode,
   retryError,
@@ -585,6 +587,7 @@ export class NodeTransport extends BaseTransport {
     authenticator?: Authenticator,
     options?: Partial<ITransportSettings>
   ): Promise<IRawResponse> {
+    const requestObserver = options?.observer ?? getScopedObserver(this);
     const response = await this.retry({
       method,
       path,
@@ -593,7 +596,7 @@ export class NodeTransport extends BaseTransport {
       authenticator,
       options,
     });
-    return this.observer ? this.observer(response) : response;
+    return observeResponse(response, this.observer, requestObserver);
   }
 
   async parseResponse<TSuccess, TError>(res: IRawResponse) {
