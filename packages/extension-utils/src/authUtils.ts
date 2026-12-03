@@ -25,6 +25,7 @@
  */
 import type { IApiSection, IApiSettings } from '@looker/sdk-rtl';
 import { ApiSettings } from '@looker/sdk-rtl';
+import { isValidHttpUrl } from './OAuthForm/src/utils';
 
 export type StorageLocation = 'session' | 'local';
 
@@ -78,16 +79,38 @@ export class OAuthConfigProvider extends ApiSettings {
 
   getStoredConfig() {
     const storage = this.getStorage(this.configKey);
-    let config = {
+    const defaultConfig = {
       base_url: '',
       looker_url: '',
       client_id: '',
       redirect_uri: '',
     };
-    if (storage.value) {
-      config = JSON.parse(storage.value);
+    if (!storage.value) {
+      return defaultConfig;
     }
-    return config;
+    try {
+      const parsed = JSON.parse(storage.value);
+      const baseUrl =
+        typeof parsed?.base_url === 'string' && isValidHttpUrl(parsed.base_url)
+          ? parsed.base_url
+          : '';
+      const lookerUrl =
+        typeof parsed?.looker_url === 'string' &&
+        isValidHttpUrl(parsed.looker_url)
+          ? parsed.looker_url
+          : '';
+      if (!baseUrl || !lookerUrl) {
+        return defaultConfig;
+      }
+      return {
+        ...defaultConfig,
+        ...parsed,
+        base_url: baseUrl,
+        looker_url: lookerUrl,
+      };
+    } catch {
+      return defaultConfig;
+    }
   }
 
   authIsConfigured(): boolean {

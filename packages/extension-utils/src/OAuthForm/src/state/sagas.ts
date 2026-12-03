@@ -26,7 +26,12 @@
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { call, put, select, takeEvery } from 'typed-redux-saga';
 import type { ConfigValues } from '../utils';
-import { getVersions, validateUrl } from '../utils';
+import {
+  getVersions,
+  isValidHttpUrl,
+  validateUrl,
+  validateVersionsEndpoints,
+} from '../utils';
 import type {
   ClearConfigActionPayload,
   OAuthFormState,
@@ -46,9 +51,29 @@ const getLocalStorageConfig = (configKey: string): ConfigValues => {
     looker_url: '',
   };
   const data = localStorage.getItem(configKey);
-  const result = data ? JSON.parse(data) : EmptyConfig;
-
-  return result;
+  if (!data) return EmptyConfig;
+  try {
+    const result = JSON.parse(data);
+    const baseUrl =
+      typeof result?.base_url === 'string' && isValidHttpUrl(result.base_url)
+        ? result.base_url
+        : '';
+    const lookerUrl =
+      typeof result?.looker_url === 'string' &&
+      isValidHttpUrl(result.looker_url)
+        ? result.looker_url
+        : '';
+    if (!baseUrl || !lookerUrl) {
+      return EmptyConfig;
+    }
+    return {
+      ...result,
+      base_url: baseUrl,
+      looker_url: lookerUrl,
+    };
+  } catch {
+    return EmptyConfig;
+  }
 };
 
 /**
@@ -143,21 +168,25 @@ function* verifyConfigSaga() {
 
     const versions = yield* call(getVersions, versionsUrl);
     if (!versions) throw new Error();
+    const validated = validateVersionsEndpoints(apiServerUrl, versions);
 
-    yield* put(verifyConfigActionSuccess(versions.web_server_url));
+    yield* put(verifyConfigActionSuccess(validated.web_server_url));
   } catch (error: any) {
     yield* put(verifyConfigActionFailure(error.message));
   }
 }
 
 /**
- * save button clicked, verify api server url and if valid save config data to localstorage
+ * save button clicked, persist verified urls or verify api server url before saving to localstorage
  * @param action containing configKey, callback function, client_id and redirect_uri
  */
 function* saveConfigSaga(action: PayloadAction<SaveConfigPayload>) {
-  const apiServerUrl = yield* select(storeState => {
+  const { apiServerUrl, webUrl } = yield* select(storeState => {
     const formState: OAuthFormState = storeState[OAuthFormSlice.name];
-    return formState.apiServerUrl;
+    return {
+      apiServerUrl: formState.apiServerUrl,
+      webUrl: formState.webUrl,
+    };
   });
   const {
     verifyConfigActionFailure,
@@ -168,14 +197,28 @@ function* saveConfigSaga(action: PayloadAction<SaveConfigPayload>) {
 
   try {
     yield* put(clearMessageBarAction());
-    const versionsUrl = `${apiServerUrl}/versions`;
+    let baseUrl: string;
+    let lookerUrl: string;
 
-    const versions = yield* call(getVersions, versionsUrl);
-    if (!versions) throw new Error();
+    if (apiServerUrl && webUrl) {
+      const validated = validateVersionsEndpoints(apiServerUrl, {
+        api_server_url: apiServerUrl,
+        web_server_url: webUrl,
+      });
+      baseUrl = validated.api_server_url;
+      lookerUrl = validated.web_server_url;
+    } else {
+      const versionsUrl = `${apiServerUrl}/versions`;
+      const versions = yield* call(getVersions, versionsUrl);
+      if (!versions) throw new Error();
+      const validated = validateVersionsEndpoints(apiServerUrl, versions);
+      baseUrl = validated.api_server_url;
+      lookerUrl = validated.web_server_url;
+    }
 
     const data = {
-      base_url: versions.api_server_url,
-      looker_url: versions.web_server_url,
+      base_url: baseUrl,
+      looker_url: lookerUrl,
       client_id,
       redirect_uri,
     };
@@ -184,8 +227,8 @@ function* saveConfigSaga(action: PayloadAction<SaveConfigPayload>) {
 
     yield* put(
       saveConfigActionSuccess({
-        base_url: versions.api_server_url,
-        looker_url: versions.web_server_url,
+        base_url: baseUrl,
+        looker_url: lookerUrl,
       })
     );
   } catch (error: any) {

@@ -35,6 +35,7 @@ import {
 
 import { initRunItSdk } from '../..';
 import { ConfigForm, RunItConfigKey } from '.';
+import * as configUtils from './utils';
 
 jest.mock('react-router-dom', () => {
   const ReactRouterDOM = jest.requireActual('react-router-dom');
@@ -185,6 +186,70 @@ describe('ConfigForm', () => {
           name: 'Login',
         })
       ).toBeInTheDocument();
+    });
+
+    test('it ignores stored config with non-http(s) urls', async () => {
+      localStorage.setItem(
+        RunItConfigKey,
+        JSON.stringify({
+          base_url: 'custom-scheme:test',
+          looker_url: 'data:text/plain,hello',
+        })
+      );
+
+      renderWithTheme(<ConfigForm requestContent={{}} />);
+      const apiUrl = screen.getByRole('textbox', {
+        name: apiLabel,
+      }) as HTMLInputElement;
+      const authUrl = screen.getByRole('textbox', {
+        name: authLabel,
+      }) as HTMLInputElement;
+      expect(apiUrl).toHaveValue('');
+      expect(authUrl).toHaveValue('');
+      expect(
+        screen.queryByRole('link', { name: 'Embedded Domain Allowlist' })
+      ).not.toBeInTheDocument();
+    });
+
+    test('it persists verified urls on save without re-fetching versions', async () => {
+      const getVersionsSpy = jest
+        .spyOn(configUtils, 'getVersions')
+        .mockResolvedValue({
+          api_server_url: 'https://myinstance.looker.com:19999',
+          web_server_url: 'https://myinstance.looker.com',
+        } as any);
+
+      renderWithTheme(<ConfigForm requestContent={{}} />);
+      const apiUrl = screen.getByRole('textbox', {
+        name: apiLabel,
+      }) as HTMLInputElement;
+      fireEvent.change(apiUrl, {
+        target: { value: 'https://myinstance.looker.com:19999' },
+      });
+
+      const verifyBtn = screen.getByRole('button', { name: 'Verify' });
+      fireEvent.click(verifyBtn);
+
+      expect(
+        await screen.findByText('Configuration is valid')
+      ).toBeInTheDocument();
+      expect(getVersionsSpy).toHaveBeenCalledTimes(1);
+
+      const saveBtn = screen.getByRole('button', { name: 'Save' });
+      expect(saveBtn).toBeEnabled();
+      fireEvent.click(saveBtn);
+
+      expect(
+        await screen.findByText(
+          'Saved https://myinstance.looker.com as OAuth server'
+        )
+      ).toBeInTheDocument();
+      expect(getVersionsSpy).toHaveBeenCalledTimes(1);
+
+      const stored = JSON.parse(localStorage.getItem(RunItConfigKey) || '{}');
+      expect(stored.base_url).toEqual('https://myinstance.looker.com:19999');
+      expect(stored.looker_url).toEqual('https://myinstance.looker.com');
+      getVersionsSpy.mockRestore();
     });
   });
 });
