@@ -8,6 +8,8 @@
 
  */
 
+import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import * as nodeUtils from './nodeUtils';
 import { FilesFormatter, GoFormatter, PythonFormatter } from './reformatter';
@@ -121,6 +123,40 @@ describe('nodeUtils', () => {
       expect(nodeUtils.hasCommand('nonexistent_binary_for_test_12345')).toBe(
         false
       );
+    });
+
+    it('resolves commands that already include a file extension', () => {
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hascmd-'));
+      const binPath = path.join(tmpDir, 'sample-tool.bin');
+      try {
+        fs.writeFileSync(binPath, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+        process.env.PATH = `${tmpDir}${path.delimiter}${originalPath || ''}`;
+        expect(nodeUtils.hasCommand('sample-tool.bin')).toBe(true);
+        expect(nodeUtils.hasCommand(binPath)).toBe(true);
+      } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+      }
+    });
+  });
+
+  describe('splitCommandArgs', () => {
+    it('splits whitespace-separated flags and preserves quoted arguments', () => {
+      expect(nodeUtils.splitCommandArgs(undefined)).toEqual([]);
+      expect(nodeUtils.splitCommandArgs('   ')).toEqual([]);
+      expect(
+        nodeUtils.splitCommandArgs('-papiPackage=Looker -ppackageName=looker')
+      ).toEqual(['-papiPackage=Looker', '-ppackageName=looker']);
+      expect(
+        nodeUtils.splitCommandArgs(
+          '--foo "bar baz" --qux \'hello world\' -pdesc="two words"'
+        )
+      ).toEqual([
+        '--foo',
+        'bar baz',
+        '--qux',
+        'hello world',
+        '-pdesc=two words',
+      ]);
     });
   });
 

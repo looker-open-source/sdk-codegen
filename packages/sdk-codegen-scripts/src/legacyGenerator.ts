@@ -28,7 +28,7 @@ import { log } from '@looker/sdk-codegen-utils';
 import type { IApiVersion, IGeneratorSpec } from '@looker/sdk-codegen';
 import { getSpecsFromVersions, legacyLanguages } from '@looker/sdk-codegen';
 import type { ISDKConfigProps } from './sdkConfig';
-import { run } from './nodeUtils';
+import { run, splitCommandArgs } from './nodeUtils';
 import { fetchLookerVersions, logConvertSpec } from './fetchSpec';
 
 /**
@@ -60,9 +60,7 @@ const generate = async (
   const language = spec.legacy ? spec.legacy : spec.language;
   const apiVersion = defaultApiVersion(props);
   const apiPath = `./api/${apiVersion}/${path}`;
-  const extraArgs = spec.options
-    ? spec.options.trim().split(/\s+/).filter(Boolean)
-    : [];
+  const extraArgs = splitCommandArgs(spec.options);
   // Invokes openapi-generator-cli directly on POSIX without shell parsing.
   return run('openapi-generator-cli', [
     'generate',

@@ -125,31 +125,75 @@ const isExecutableFile = (candidate: string): boolean => {
   }
 };
 
+const WIN32_BATCH_EXTS = new Set(['.bat', '.cmd']);
+
 export const hasCommand = (cmd: string): boolean => {
   if (!cmd) return false;
+  const cmdExt = path.extname(cmd).toLowerCase();
+  if (process.platform === 'win32' && WIN32_BATCH_EXTS.has(cmdExt)) {
+    return false;
+  }
   const exts =
     process.platform === 'win32'
-      ? (process.env.PATHEXT || '.EXE;.CMD;.BAT;.COM')
+      ? (process.env.PATHEXT || '.EXE;.COM')
           .split(';')
-          .filter(Boolean)
+          .filter(
+            ext => Boolean(ext) && !WIN32_BATCH_EXTS.has(ext.toLowerCase())
+          )
       : [''];
+  const searchExts = cmdExt ? ['', ...exts] : exts;
   if (
     path.isAbsolute(cmd) ||
     cmd.includes('/') ||
     (process.platform === 'win32' && cmd.includes('\\'))
   ) {
-    return exts.some(ext => isExecutableFile(`${cmd}${ext}`));
+    return searchExts.some(ext => isExecutableFile(`${cmd}${ext}`));
   }
   const pathEnv = process.env.PATH || '';
   const dirs = pathEnv.split(path.delimiter).filter(Boolean);
   for (const dir of dirs) {
-    for (const ext of exts) {
+    for (const ext of searchExts) {
       if (isExecutableFile(path.join(dir, `${cmd}${ext}`))) {
         return true;
       }
     }
   }
   return false;
+};
+
+export const splitCommandArgs = (input?: string): string[] => {
+  if (!input) return [];
+  const args: string[] = [];
+  let current = '';
+  let quote: '"' | "'" | null = null;
+  let hasToken = false;
+
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (quote) {
+      if (ch === quote) {
+        quote = null;
+      } else {
+        current += ch;
+      }
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+      hasToken = true;
+    } else if (/\s/.test(ch)) {
+      if (hasToken) {
+        args.push(current);
+        current = '';
+        hasToken = false;
+      }
+    } else {
+      current += ch;
+      hasToken = true;
+    }
+  }
+  if (hasToken) {
+    args.push(current);
+  }
+  return args;
 };
 
 export const run = (
