@@ -9,10 +9,7 @@
   "files": [
     "lib"
   ],
-  "private": false,
-  "publishConfig": {
-    "access": "public"
-  },
+  "private": true,
   "directories": {
     "test": "test"
   },

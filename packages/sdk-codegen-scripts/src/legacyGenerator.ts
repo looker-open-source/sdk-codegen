@@ -60,7 +60,10 @@ const generate = async (
   const language = spec.legacy ? spec.legacy : spec.language;
   const apiVersion = defaultApiVersion(props);
   const apiPath = `./api/${apiVersion}/${path}`;
-  const options = spec.options || '';
+  const extraArgs = spec.options
+    ? spec.options.trim().split(/\s+/).filter(Boolean)
+    : [];
+  // Invokes openapi-generator-cli directly on POSIX without shell parsing.
   return run('openapi-generator-cli', [
     'generate',
     '-i',
@@ -70,7 +73,7 @@ const generate = async (
     '-o',
     apiPath,
     '--enable-post-process-file',
-    options,
+    ...extraArgs,
   ]);
 };
 

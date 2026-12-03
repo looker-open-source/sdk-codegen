@@ -4,8 +4,9 @@ This package contains the Node-based scripts used by the Looker SDK Codegen proj
 
 It has node dependencies, so it cannot be used in the browser.
 
-**DEPRECATED AND NOT SUPPORTED**: Looker does not support direct use of this package, other than via indirect use in the
-[SDK Codegen project](https://github.com/looker-open-source/sdk-codegen) repository.
+**PRIVATE / WORKSPACE-ONLY (NOT PUBLISHED TO NPM)**: This package is private to the
+[SDK Codegen project](https://github.com/looker-open-source/sdk-codegen) workspace and is no longer published to npm.
+Looker does not support direct external use of this package.
 
 ## Scripts
 
