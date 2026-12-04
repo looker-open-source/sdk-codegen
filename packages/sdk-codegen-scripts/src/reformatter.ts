@@ -28,7 +28,7 @@ import * as path from 'path';
 import * as fs from 'fs';
 import { danger, success, warn } from '@looker/sdk-codegen-utils';
 import type { ICodeGen } from '@looker/sdk-codegen';
-import { isFileSync, readFileSync, run, utf8 } from './nodeUtils';
+import { hasCommand, isFileSync, readFileSync, run, utf8 } from './nodeUtils';
 import { prettify } from './prettify';
 
 export interface IReformat {
@@ -80,7 +80,7 @@ abstract class BaseFormatter implements IReformat {
   }
 }
 
-class PythonFormatter extends BaseFormatter {
+export class PythonFormatter extends BaseFormatter {
   constructor() {
     super('Python');
   }
@@ -89,16 +89,10 @@ class PythonFormatter extends BaseFormatter {
     'To reformat Python files, please install pipenv: https://docs.pipenv.org/en/latest/install/#installing-pipenv';
 
   reformat(files: string[]): string {
-    const pipEnvExists = run(
-      'command',
-      ['-v', 'pipenv'],
-      this.instructions,
-      true
-    );
-    if (pipEnvExists.includes('pipenv')) {
-      const list = files.join(' ');
+    if (hasCommand('pipenv')) {
+      if (files.length === 0) return success(files);
       // pipenv check completed without error
-      run('pipenv', ['run', 'black', list], 'Python reformat', true);
+      run('pipenv', ['run', 'black', ...files], 'Python reformat', true);
       return success(files);
     } else {
       return danger(this.instructions);
@@ -291,7 +285,7 @@ class CsharpFormatter extends BaseFormatter {
   }
 }
 
-class GoFormatter extends BaseFormatter {
+export class GoFormatter extends BaseFormatter {
   // TODO Go formatter
   constructor() {
     super('Go');
@@ -301,16 +295,10 @@ class GoFormatter extends BaseFormatter {
     'To reformat Go files, please install gofmt: https://go.dev/blog/gofmt';
 
   reformat(files: string[]): string {
-    const gofmtExists = run(
-      'command',
-      ['-v', 'gofmt'],
-      this.instructions,
-      true
-    );
-    if (gofmtExists.includes('gofmt')) {
-      const list = files.join(' ');
+    if (hasCommand('gofmt')) {
+      if (files.length === 0) return success(files);
       // gofmt check completed without error
-      run('gofmt', ['-w', list], 'Go reformat', true);
+      run('gofmt', ['-w', ...files], 'Go reformat', true);
       return success(files);
     } else {
       return danger(this.instructions);

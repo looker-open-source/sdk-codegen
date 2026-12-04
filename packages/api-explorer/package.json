@@ -33,7 +33,6 @@
   },
   "devDependencies": {
     "@looker/components-test-utils": "^1.5.27",
-    "@looker/sdk-codegen-scripts": "21.5.49",
     "@looker/sdk-node": "26.24.0",
     "@styled-icons/styled-icon": "^10.6.3",
     "@testing-library/jest-dom": "5.16.5",

@@ -25,8 +25,8 @@
  */
 
 import * as fs from 'fs';
-import type { ExecSyncOptionsWithStringEncoding } from 'child_process';
-import { execSync } from 'child_process';
+import type { SpawnSyncOptionsWithStringEncoding } from 'child_process';
+import { spawnSync } from 'child_process';
 import path from 'path';
 import { warn } from '@looker/sdk-codegen-utils';
 
@@ -113,23 +113,120 @@ export const fail = (name: string, message: string) => {
   return quit(err);
 };
 
+const isExecutableFile = (candidate: string): boolean => {
+  try {
+    if (process.platform === 'win32') {
+      return isFileSync(candidate);
+    }
+    fs.accessSync(candidate, fs.constants.X_OK);
+    return isFileSync(candidate);
+  } catch {
+    return false;
+  }
+};
+
+const WIN32_BATCH_EXTS = new Set(['.bat', '.cmd']);
+
+export const hasCommand = (cmd: string): boolean => {
+  if (!cmd) return false;
+  const cmdExt = path.extname(cmd).toLowerCase();
+  if (process.platform === 'win32' && WIN32_BATCH_EXTS.has(cmdExt)) {
+    return false;
+  }
+  const exts =
+    process.platform === 'win32'
+      ? (process.env.PATHEXT || '.EXE;.COM')
+          .split(';')
+          .filter(
+            ext => Boolean(ext) && !WIN32_BATCH_EXTS.has(ext.toLowerCase())
+          )
+      : [''];
+  const searchExts = cmdExt ? ['', ...exts] : exts;
+  if (
+    path.isAbsolute(cmd) ||
+    cmd.includes('/') ||
+    (process.platform === 'win32' && cmd.includes('\\'))
+  ) {
+    return searchExts.some(ext => isExecutableFile(`${cmd}${ext}`));
+  }
+  const pathEnv = process.env.PATH || '';
+  const dirs = pathEnv.split(path.delimiter).filter(Boolean);
+  for (const dir of dirs) {
+    for (const ext of searchExts) {
+      if (isExecutableFile(path.join(dir, `${cmd}${ext}`))) {
+        return true;
+      }
+    }
+  }
+  return false;
+};
+
+export const splitCommandArgs = (input?: string): string[] => {
+  if (!input) return [];
+  const args: string[] = [];
+  let current = '';
+  let quote: '"' | "'" | null = null;
+  let hasToken = false;
+
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (quote) {
+      if (ch === quote) {
+        quote = null;
+      } else {
+        current += ch;
+      }
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+      hasToken = true;
+    } else if (/\s/.test(ch)) {
+      if (hasToken) {
+        args.push(current);
+        current = '';
+        hasToken = false;
+      }
+    } else {
+      current += ch;
+      hasToken = true;
+    }
+  }
+  if (hasToken) {
+    args.push(current);
+  }
+  return args;
+};
+
 export const run = (
   command: string,
   args: string[],
   errMsg?: string,
   warning = false
 ) => {
-  // https://nodejs.org/api/child_process.html#child_process_child_process_execsync_command_options
-  const options: ExecSyncOptionsWithStringEncoding = {
+  // https://nodejs.org/api/child_process.html#child_processspawnsynccommand-args-options
+  const options: SpawnSyncOptionsWithStringEncoding = {
     encoding: 'utf8',
     maxBuffer: 1024 * 2048,
+    shell: false,
     timeout: 300 * 1000,
     windowsHide: true,
   };
   try {
-    // const result = await spawnSync(command, args, options)
-    command += ' ' + args.join(' ');
-    return execSync(command, options);
+    const result = spawnSync(command, args, options);
+    if (result.error) {
+      throw result.error;
+    }
+    if (result.status !== 0) {
+      const detail =
+        result.stderr?.trim() ||
+        (result.signal
+          ? `terminated by signal ${result.signal}`
+          : `exited with status ${result.status}`);
+      throw new Error(`${command} failed: ${detail}`);
+    }
+    if (result.stderr) {
+      process.stderr.write(result.stderr);
+    }
+    return result.stdout ?? '';
   } catch (e: any) {
     if (warning) {
       warn(`${errMsg}: ${e.message}`);

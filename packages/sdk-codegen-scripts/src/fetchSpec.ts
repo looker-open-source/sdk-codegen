@@ -27,7 +27,12 @@
 import { danger, log, warn } from '@looker/sdk-codegen-utils';
 import type { IVersionInfo, SpecItem } from '@looker/sdk-codegen';
 import type { ITransportSettings } from '@looker/sdk-rtl';
-import { defaultTimeout, mergeOptions, sdkOk } from '@looker/sdk-rtl';
+import {
+  defaultTimeout,
+  encodeParams,
+  mergeOptions,
+  sdkOk,
+} from '@looker/sdk-rtl';
 import { NodeTransport } from '@looker/sdk-node';
 import {
   createJsonFile,
@@ -117,9 +122,13 @@ export const login = async (props: ISDKConfigProps) => {
     client_secret: props.client_secret ?? process.env.LOOKERSDK_CLIENT_SECRET,
   };
   const url = loginUrl(props);
+  const body = encodeParams(creds);
+  const options = mergeOptions(props, {
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+  });
 
   const response = await sdkOk<any, Error>(
-    xp.request<any, Error>('POST', url, creds, undefined, undefined, props)
+    xp.request<any, Error>('POST', url, undefined, body, undefined, options)
   );
   const accessToken = await response.access_token;
 
