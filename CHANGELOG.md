@@ -1,5 +1,26 @@
 # Changelog
 
+## [26.25.0](https://github.com/looker-open-source/sdk-codegen/compare/sdk-codegen-all-v26.24.0...sdk-codegen-all-v26.25.0) (2026-12-04)
+
+
+### Features
+
+* **extension-sdk,extension-sdk-react:** remove external runtime depe… ([#1812](https://github.com/looker-open-source/sdk-codegen/issues/1812)) ([9a185b5](https://github.com/looker-open-source/sdk-codegen/commit/9a185b53542986bf4f236db54218ad9bd6a487ab))
+* **extension-sdk:** add AbortSignal support to fetchProxy and serverProxy ([#1814](https://github.com/looker-open-source/sdk-codegen/issues/1814)) ([bf2b0dd](https://github.com/looker-open-source/sdk-codegen/commit/bf2b0ddf91539e57c88a2f22d64bb282aa565b46))
+
+
+### Bug Fixes
+
+* **extension-sdk:** replace deepmerge and resolve npm Dependabot alerts ([#1793](https://github.com/looker-open-source/sdk-codegen/issues/1793)) ([a2096d6](https://github.com/looker-open-source/sdk-codegen/commit/a2096d691194ce9f0de65ad9b8977746341221cc))
+* isolate paging observers, fix settings precedence, and encode sudo IDs ([#1817](https://github.com/looker-open-source/sdk-codegen/issues/1817)) ([1d02040](https://github.com/looker-open-source/sdk-codegen/commit/1d0204086ddc565fa8931e240135db2252eed3dd))
+* **kotlin:** upgrade Gradle/Kotlin/Guava and replace legacy INI/Maven deps ([#1792](https://github.com/looker-open-source/sdk-codegen/issues/1792)) ([a73fc90](https://github.com/looker-open-source/sdk-codegen/commit/a73fc904ac94fd8d4aa3a090322535cb77c50aaa))
+* prevent expired sudo token reuse and failed sudo admin fallback across SDKs ([#1806](https://github.com/looker-open-source/sdk-codegen/issues/1806)) ([00cb3f3](https://github.com/looker-open-source/sdk-codegen/commit/00cb3f3c2cedcf3d9c2719d67f45ae9f1bb2a23e)), closes [#1805](https://github.com/looker-open-source/sdk-codegen/issues/1805)
+* **python:** pre-cache Union[str, bytes] in APIMethods._return ([#1804](https://github.com/looker-open-source/sdk-codegen/issues/1804)) ([c0f4e06](https://github.com/looker-open-source/sdk-codegen/commit/c0f4e066b899a89bab14dd9b1ef8fc32446f8695))
+* **sdk-node:** scope verify_ssl: false to request transport instead of entire process ([#1802](https://github.com/looker-open-source/sdk-codegen/issues/1802)) ([cf856d8](https://github.com/looker-open-source/sdk-codegen/commit/cf856d8507c5741ea0e09564ccc42e6ced8e940d))
+* strip trailing slashes from base_url across SDKs ([#1803](https://github.com/looker-open-source/sdk-codegen/issues/1803)) ([21b6ed1](https://github.com/looker-open-source/sdk-codegen/commit/21b6ed17dc0e18f090ddd965a857c3a133bfbfda))
+* use UTC for token expiration and re-authenticate on 401 across SDKs ([#1787](https://github.com/looker-open-source/sdk-codegen/issues/1787)) ([bd5fc9c](https://github.com/looker-open-source/sdk-codegen/commit/bd5fc9c47b42bc190271f63375e05d32bb921e0f))
+* validate HTTP(S) schemes and endpoint consistency for browser OAuth URLs ([#1818](https://github.com/looker-open-source/sdk-codegen/issues/1818)) ([6aac62e](https://github.com/looker-open-source/sdk-codegen/commit/6aac62e3dfe7bf101db439494dee0c11a947fe51))
+
 ## [26.24.0](https://github.com/looker-open-source/sdk-codegen/compare/sdk-codegen-all-v26.22.0...sdk-codegen-all-v26.24.0) (2026-11-09)
 
 
