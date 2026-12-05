@@ -54,6 +54,25 @@ dependencies {
 spotless {
     kotlin {
         ktlint("1.0.1").setEditorConfigPath("$projectDir/../.editorconfig")
+        val generatedSdkFiles = listOf(
+            "src/main/com/looker/sdk/4.0/methods.kt",
+            "src/main/com/looker/sdk/4.0/models.kt",
+            "src/main/com/looker/sdk/4.0/streams.kt",
+        )
+        val generatedSdkSuppressedRules = listOf(
+            "standard:function-naming",
+            "standard:property-naming",
+            "standard:no-consecutive-comments",
+        )
+        for (generatedPath in generatedSdkFiles) {
+            for (rule in generatedSdkSuppressedRules) {
+                suppressLintsFor {
+                    step = "ktlint"
+                    shortCode = rule
+                    path = generatedPath
+                }
+            }
+        }
     }
 }
 

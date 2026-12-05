@@ -124,10 +124,11 @@ open class AuthSession(
             val readTimeout = 5000
             val doOutput = true
 
-            val jsonBody = com.google.gson.JsonObject().apply {
-                addProperty("audience", audience)
-                addProperty("includeEmail", includeEmail)
-            }.toString()
+            val jsonBody =
+                com.google.gson.JsonObject().apply {
+                    addProperty("audience", audience)
+                    addProperty("includeEmail", includeEmail)
+                }.toString()
 
             val url = java.net.URL(apiUrl)
             val connection = url.openConnection() as java.net.HttpURLConnection
@@ -146,19 +147,21 @@ open class AuthSession(
                 }
 
                 val statusCode = connection.responseCode
-                val responseBody = if (statusCode == 200) {
-                    connection.inputStream.bufferedReader().use { it.readText() }
-                } else {
-                    connection.errorStream?.bufferedReader()?.use { it.readText() } ?: ""
-                }
+                val responseBody =
+                    if (statusCode == 200) {
+                        connection.inputStream.bufferedReader().use { it.readText() }
+                    } else {
+                        connection.errorStream?.bufferedReader()?.use { it.readText() } ?: ""
+                    }
 
                 if (statusCode != 200) {
                     throw RuntimeException("IAM API Error: $statusCode - $responseBody")
                 }
 
                 val iapJsonObject = JsonParser.parseString(responseBody).asJsonObject
-                val token = iapJsonObject.get("token")?.asString
-                    ?: throw RuntimeException("Could not find token in IAM JSON response")
+                val token =
+                    iapJsonObject.get("token")?.asString
+                        ?: throw RuntimeException("Could not find token in IAM JSON response")
 
                 cachedIapToken = token
                 iapTokenExpiration = LocalDateTime.now(ZoneOffset.UTC).plusMinutes(IAP_TOKEN_CACHE_MINUTES)
@@ -252,39 +255,40 @@ open class AuthSession(
         if (!authToken.isActive()) {
             invalidateTokens()
             val apiPath = "/api/${apiSettings.apiVersion}"
-            val client_id = "client_id"
-            val client_secret = "client_secret"
+            val clientIdKey = "client_id"
+            val clientSecretKey = "client_secret"
             val config = apiSettings.readConfig()
             val clientId =
                 unQuote(
                     System.getProperty("${apiSettings.environmentPrefix}_CLIENT_ID")
-                        ?: config[client_id],
+                        ?: config[clientIdKey],
                 )
             val clientSecret =
                 unQuote(
                     System.getProperty("${apiSettings.environmentPrefix}_CLIENT_SECRET")
-                        ?: config[client_secret],
+                        ?: config[clientSecretKey],
                 )
-            val params = mapOf(client_id to clientId, client_secret to clientSecret)
+            val params = mapOf(clientIdKey to clientId, clientSecretKey to clientSecret)
             val body = UrlEncodedContent(params)
 
             try {
                 val iapToken = fetchIapToken()
 
-                val token = ok<AuthToken>(
-                    transport.request<AuthToken>(
-                        HttpMethod.POST,
-                        "$apiPath/login",
-                        emptyMap(),
-                        body,
-                    ) { requestSettings ->
-                        val headers = requestSettings.headers.toMutableMap()
-                        iapToken?.let {
-                            headers["Proxy-Authorization"] = "Bearer $it"
-                        }
-                        requestSettings.copy(headers = headers)
-                    },
-                )
+                val token =
+                    ok<AuthToken>(
+                        transport.request<AuthToken>(
+                            HttpMethod.POST,
+                            "$apiPath/login",
+                            emptyMap(),
+                            body,
+                        ) { requestSettings ->
+                            val headers = requestSettings.headers.toMutableMap()
+                            iapToken?.let {
+                                headers["Proxy-Authorization"] = "Bearer $it"
+                            }
+                            requestSettings.copy(headers = headers)
+                        },
+                    )
                 authToken = token
             } catch (e: Throwable) {
                 val config = apiSettings.readConfig()
@@ -335,18 +339,19 @@ open class AuthSession(
         val token = activeToken()
         val apiPath = "/api/${apiSettings.apiVersion}"
 
-        val resp = transport.request<Any>(HttpMethod.DELETE, "$apiPath/logout") { requestSettings ->
-            val headers = requestSettings.headers.toMutableMap()
+        val resp =
+            transport.request<Any>(HttpMethod.DELETE, "$apiPath/logout") { requestSettings ->
+                val headers = requestSettings.headers.toMutableMap()
 
-            fetchIapToken()?.let { iapToken ->
-                headers["Proxy-Authorization"] = "Bearer $iapToken"
-            }
+                fetchIapToken()?.let { iapToken ->
+                    headers["Proxy-Authorization"] = "Bearer $iapToken"
+                }
 
-            if (token.accessToken.isNotBlank()) {
-                headers["Authorization"] = "token ${token.accessToken}"
+                if (token.accessToken.isNotBlank()) {
+                    headers["Authorization"] = "token ${token.accessToken}"
+                }
+                requestSettings.copy(headers = headers)
             }
-            requestSettings.copy(headers = headers)
-        }
 
         val success =
             when (resp) {
