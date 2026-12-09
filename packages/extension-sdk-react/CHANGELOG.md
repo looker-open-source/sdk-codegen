@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [26.24.1](https://github.com/looker-open-source/sdk-codegen/compare/extension-sdk-react-v26.24.0...extension-sdk-react-v26.24.1) (2026-12-09)
+
+
+### Features
+
+* **extension-sdk,extension-sdk-react:** remove external runtime depe… ([#1812](https://github.com/looker-open-source/sdk-codegen/issues/1812)) ([9a185b5](https://github.com/looker-open-source/sdk-codegen/commit/9a185b53542986bf4f236db54218ad9bd6a487ab))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @looker/extension-sdk bumped from 26.24.0 to 26.24.1
+    * @looker/sdk bumped from 26.24.0 to 26.24.1
+    * @looker/sdk-rtl bumped from 21.6.8 to 21.6.9
+
 ## [26.24.0](https://github.com/looker-open-source/sdk-codegen/compare/extension-sdk-react-v26.22.0...extension-sdk-react-v26.24.0) (2026-11-09)
 
 
