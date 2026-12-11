@@ -19,19 +19,32 @@ class GsonObjectParser : ObjectParser {
         return doParseAndClose(InputStreamReader(inputStream, charset), clazz)
     }
 
-    override fun parseAndClose(inputStream: InputStream?, charset: Charset?, type: Type?): Any {
+    override fun parseAndClose(
+        inputStream: InputStream?,
+        charset: Charset?,
+        type: Type?,
+    ): Any {
         return doParseAndClose(InputStreamReader(inputStream, charset), type)
     }
 
-    override fun <T : Any?> parseAndClose(reader: Reader?, clazz: Class<T>?): T {
+    override fun <T : Any?> parseAndClose(
+        reader: Reader?,
+        clazz: Class<T>?,
+    ): T {
         return doParseAndClose(reader, clazz)
     }
 
-    override fun parseAndClose(reader: Reader?, type: Type?): Any {
+    override fun parseAndClose(
+        reader: Reader?,
+        type: Type?,
+    ): Any {
         return doParseAndClose(reader, type)
     }
 
-    private fun <T : Any?> doParseAndClose(reader: Reader?, type: Type?): T {
+    private fun <T : Any?> doParseAndClose(
+        reader: Reader?,
+        type: Type?,
+    ): T {
         val jsonReader = JsonReader(reader)
         jsonReader.use {
             return GSON.fromJson(reader, type)
@@ -40,8 +53,9 @@ class GsonObjectParser : ObjectParser {
 
     companion object {
         /** [Gson] instance used for serializing Kotlin data classes and deserializing responses */
-        val GSON: Gson = Gson().newBuilder()
-            .registerTypeAdapter(AuthToken::class.java, AuthTokenAdapter())
-            .create()
+        val GSON: Gson =
+            Gson().newBuilder()
+                .registerTypeAdapter(AuthToken::class.java, AuthTokenAdapter())
+                .create()
     }
 }

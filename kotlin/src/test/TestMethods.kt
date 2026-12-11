@@ -76,14 +76,15 @@ class TestMethods {
         if (items.count() > 0) {
             return items.first()
         }
-        val look = sdk.ok<Look>(
-            sdk.create_look(
-                WriteLookWithQuery(
-                    description = "SDK Look",
-                    query = simpleQuery(),
+        val look =
+            sdk.ok<Look>(
+                sdk.create_look(
+                    WriteLookWithQuery(
+                        description = "SDK Look",
+                        query = simpleQuery(),
+                    ),
                 ),
-            ),
-        )
+            )
         print("Prepared Look ${look.id}")
         return look
     }
@@ -94,15 +95,16 @@ class TestMethods {
             val base = items.first()
             return sdk.ok(sdk.dashboard(base.id!!))
         }
-        val dashboard = sdk.ok<Dashboard>(
-            sdk.create_dashboard(
-                WriteDashboard(
-                    description = "SDK Dashboard",
-                    title = "SDK Dashboard Title",
-                    show_title = true,
+        val dashboard =
+            sdk.ok<Dashboard>(
+                sdk.create_dashboard(
+                    WriteDashboard(
+                        description = "SDK Dashboard",
+                        title = "SDK Dashboard Title",
+                        show_title = true,
+                    ),
                 ),
-            ),
-        )
+            )
         print("Prepared Dashboard ${dashboard.id}")
         return dashboard
     }
@@ -113,31 +115,34 @@ class TestMethods {
             return items.first()
         }
         val look = prepLook()
-        val board = sdk.ok<Board>(
-            sdk.create_board(
-                WriteBoard(
-                    description = "SDK board description",
-                    title = "SDK Board",
+        val board =
+            sdk.ok<Board>(
+                sdk.create_board(
+                    WriteBoard(
+                        description = "SDK board description",
+                        title = "SDK Board",
+                    ),
                 ),
-            ),
-        )
+            )
 
-        val section = sdk.ok<BoardSection>(
-            sdk.create_board_section(
-                WriteBoardSection(
-                    board_id = board.id!!,
-                    description = "SDK section",
+        val section =
+            sdk.ok<BoardSection>(
+                sdk.create_board_section(
+                    WriteBoardSection(
+                        board_id = board.id!!,
+                        description = "SDK section",
+                    ),
                 ),
-            ),
-        )
-        val item = sdk.ok<BoardItem>(
-            sdk.create_board_item(
-                WriteBoardItem(
-                    board_section_id = section.id,
-                    look_id = look.id,
+            )
+        val item =
+            sdk.ok<BoardItem>(
+                sdk.create_board_item(
+                    WriteBoardItem(
+                        board_section_id = section.id,
+                        look_id = look.id,
+                    ),
                 ),
-            ),
-        )
+            )
         print("Prepared Board ${board.id} Section ${section.id} Item ${item.id} with Look ${look.id}")
         return board
     }
@@ -150,31 +155,34 @@ class TestMethods {
             return items.first()
         }
         val look = prepLook()
-        val destinations = arrayOf(
-            ScheduledPlanDestination(
-                type = "sftp",
-                format = "csv",
-                address = "sftp://example",
-                secret_parameters = "{\"password\":\"secret\"}",
-                parameters = "{\"username\":\"name\"}",
-            ),
-        )
-
-        val plan = sdk.ok<ScheduledPlan>(
-            sdk.create_scheduled_plan(
-                WriteScheduledPlan(
-                    name = scheduleName,
-                    look_id = look.id!!,
-                    require_change = false,
-                    require_no_results = false,
-                    require_results = true,
-                    timezone = "America/Los_Angeles",
-                    crontab = "*/1440 * * * *",
-                    enabled = true, // Plan must be enabled to be retrieved by `all_scheduled_plans`
-                    scheduled_plan_destination = destinations,
+        val destinations =
+            arrayOf(
+                ScheduledPlanDestination(
+                    type = "sftp",
+                    format = "csv",
+                    address = "sftp://example",
+                    secret_parameters = "{\"password\":\"secret\"}",
+                    parameters = "{\"username\":\"name\"}",
                 ),
-            ),
-        )
+            )
+
+        val plan =
+            sdk.ok<ScheduledPlan>(
+                sdk.create_scheduled_plan(
+                    WriteScheduledPlan(
+                        name = scheduleName,
+                        look_id = look.id!!,
+                        require_change = false,
+                        require_no_results = false,
+                        require_results = true,
+                        timezone = "America/Los_Angeles",
+                        crontab = "*/1440 * * * *",
+                        // Plan must be enabled to be retrieved by `all_scheduled_plans`
+                        enabled = true,
+                        scheduled_plan_destination = destinations,
+                    ),
+                ),
+            )
         print("Prepared scheduled plan ${plan.id}")
         return plan
     }
@@ -191,6 +199,7 @@ class TestMethods {
     }
 
     // TODO resurrect this when the bug is fixed
+
 /*
     @Test
     fun testImageDownload() {
@@ -212,9 +221,7 @@ class TestMethods {
     }
 */
 
-    /*
-    functional tests
-     */
+    // functional tests
 
     @Test
     fun testMe() {
@@ -244,9 +251,10 @@ class TestMethods {
 
     @Test
     fun testRunInlineQuery() {
-        val result = sdk.ok<String>(
-            sdk.run_inline_query("csv", simpleQuery()),
-        )
+        val result =
+            sdk.ok<String>(
+                sdk.run_inline_query("csv", simpleQuery()),
+            )
         assertTrue(result.contains("Dashboard ID"))
     }
 
@@ -507,16 +515,17 @@ class TestMethods {
     @Test
     fun testCreateAttribute() {
         try {
-            val body = WriteUserAttribute(
-                name = "git_username",
-                label = "Git Username",
-                type = "string",
-                value_is_hidden = false,
-                user_can_view = true,
-                user_can_edit = true,
-                // Now that Transport.kt uses GSon, this null property will be stripped from the request payload
-                hidden_value_domain_whitelist = null,
-            )
+            val body =
+                WriteUserAttribute(
+                    name = "git_username",
+                    label = "Git Username",
+                    type = "string",
+                    value_is_hidden = false,
+                    user_can_view = true,
+                    user_can_edit = true,
+                    // Now that Transport.kt uses GSon, this null property will be stripped from the request payload
+                    hidden_value_domain_whitelist = null,
+                )
             val actual = sdk.ok<UserAttribute>(sdk.create_user_attribute(body))
             // We won't get here when there's an error
             sdk.ok(sdk.delete_user_attribute(actual.id!!))
@@ -539,13 +548,15 @@ class TestMethods {
     @Test
     fun testErrorReporting() {
         try {
-            val props = ThemeSettings(
-                background_color = "invalid",
-            )
-            val theme = WriteTheme(
-                name = "'bogus!",
-                settings = props,
-            )
+            val props =
+                ThemeSettings(
+                    background_color = "invalid",
+                )
+            val theme =
+                WriteTheme(
+                    name = "'bogus!",
+                    settings = props,
+                )
             val actual = sdk.ok<Theme>(sdk.validate_theme(theme))
             assertNull(actual) // test should never get here
         } catch (e: java.lang.Error) {

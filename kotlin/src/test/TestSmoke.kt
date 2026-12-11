@@ -16,11 +16,12 @@ class TestSmoke {
         val last = "User"
         val users = sdk.ok<Array<User>>(sdk.search_users(first_name = first, last_name = last))
         assertNotNull(users)
-        val user = if (users.isNotEmpty()) {
-            users.first()
-        } else {
-            sdk.ok(sdk.create_user(WriteUser(first_name = first, last_name = last)))
-        }
+        val user =
+            if (users.isNotEmpty()) {
+                users.first()
+            } else {
+                sdk.ok(sdk.create_user(WriteUser(first_name = first, last_name = last)))
+            }
         assertNotNull(user)
         return user
     }
@@ -122,11 +123,12 @@ class TestSmoke {
     fun testEnumProcessing() {
         val query = sdk.ok<Query>(sdk.create_query(simpleQuery()))
         query.id?.let { id ->
-            val task = WriteCreateQueryTask(
-                query_id = id,
-                source = "test",
-                result_format = ResultFormat.csv,
-            )
+            val task =
+                WriteCreateQueryTask(
+                    query_id = id,
+                    source = "test",
+                    result_format = ResultFormat.csv,
+                )
             val created = sdk.ok<QueryTask>(sdk.create_query_task(task))
             assertEquals(id, created.query_id, "Query id matches")
             assertEquals(ResultFormat.csv.toString(), created.result_format)
@@ -156,10 +158,11 @@ class TestSmoke {
     fun testAllUsersWithIds() {
         prepUsers()
         val allUsers = sdk.ok<Array<User>>(sdk.all_users())
-        val userIds: Array<String> = allUsers
-            .map { u -> u.id!! }
-            .take(2)
-            .toTypedArray()
+        val userIds: Array<String> =
+            allUsers
+                .map { u -> u.id!! }
+                .take(2)
+                .toTypedArray()
         val ids = DelimArray<String>(userIds)
         val users = sdk.ok<Array<User>>(sdk.all_users(ids = ids))
         assertEquals(2, users.size, "Should retrieve 2 users.")
