@@ -138,6 +138,40 @@ func TestNewSettingsFromEnv(t *testing.T) {
 			},
 		},
 		{
+			name: "NewSettingsFromEnv() keeps verify_ssl on for a quoted, padded or unrecognized LOOKERSDK_VERIFY_SSL",
+			env: []pair{
+				{baseUrlEnvKey, "url"},
+				{verifySslEnvKey, `" true "`},
+				{clientIdEnvKey, "id"},
+				{clientSecretEnvKey, "secret"},
+			},
+			want: ApiSettings{
+				BaseUrl:      "url",
+				ApiVersion:   "4.0",
+				VerifySsl:    true,
+				Timeout:      120,
+				ClientId:     "id",
+				ClientSecret: "secret",
+			},
+		},
+		{
+			name: "NewSettingsFromEnv() still honors the documented LOOKERSDK_VERIFY_SSL false spellings",
+			env: []pair{
+				{baseUrlEnvKey, "url"},
+				{verifySslEnvKey, `"No"`},
+				{clientIdEnvKey, "id"},
+				{clientSecretEnvKey, "secret"},
+			},
+			want: ApiSettings{
+				BaseUrl:      "url",
+				ApiVersion:   "4.0",
+				VerifySsl:    false,
+				Timeout:      120,
+				ClientId:     "id",
+				ClientSecret: "secret",
+			},
+		},
+		{
 			name: "NewSettingsFromEnv() strips quotes and trailing slashes from LOOKERSDK_BASE_URL",
 			env: []pair{
 				{baseUrlEnvKey, `"https://my-instance.looker.com///"`},
