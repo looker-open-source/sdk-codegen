@@ -48,12 +48,13 @@ class OAuthSession(
     }
 
     fun requestToken(body: Values): AuthToken {
-        val response = this.transport.request<AccessToken>(
-            HttpMethod.POST,
-            "/api/token",
-            emptyMap(),
-            body,
-        )
+        val response =
+            this.transport.request<AccessToken>(
+                HttpMethod.POST,
+                "/api/token",
+                emptyMap(),
+                body,
+            )
         val token = this.ok<AccessToken>(response)
         this.authToken.setToken(token)
         return this.authToken
@@ -80,7 +81,10 @@ class OAuthSession(
     /**
      * Generate an OAuth2 authCode request URL
      */
-    fun createAuthCodeRequestUrl(scope: String, state: String): String {
+    fun createAuthCodeRequestUrl(
+        scope: String,
+        state: String,
+    ): String {
         this.codeVerifier = base64UrlEncode(this.secureRandom(32))
         val codeChallenge = this.sha256hash(this.codeVerifier)
         val config = this.apiSettings.readConfig()
@@ -99,7 +103,10 @@ class OAuthSession(
         )
     }
 
-    fun redeemAuthCodeBody(authCode: String, codeVerifier: String? = null): Map<String, String> {
+    fun redeemAuthCodeBody(
+        authCode: String,
+        codeVerifier: String? = null,
+    ): Map<String, String> {
         val verifier = codeVerifier ?: this.codeVerifier
         val config = this.apiSettings.readConfig()
         return mapOf(
@@ -111,7 +118,10 @@ class OAuthSession(
         )
     }
 
-    fun redeemAuthCode(authCode: String, codeVerifier: String? = null): AuthToken {
+    fun redeemAuthCode(
+        authCode: String,
+        codeVerifier: String? = null,
+    ): AuthToken {
         return this.requestToken(redeemAuthCodeBody(authCode, codeVerifier))
     }
 

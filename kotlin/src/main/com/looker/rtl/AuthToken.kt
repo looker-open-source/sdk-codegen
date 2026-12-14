@@ -34,8 +34,9 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 
 data class AuthToken(
+    // TODO: Consider making this/these vals and using new objects instead of mutating
     @SerializedName("access_token")
-    var accessToken: String = "", // TODO: Consider making this/these vals and using new objects instead of mutating
+    var accessToken: String = "",
     @SerializedName("token_type")
     var tokenType: String = "",
     @SerializedName("expires_in")
@@ -43,7 +44,6 @@ data class AuthToken(
     @SerializedName("refresh_token")
     var refreshToken: String? = null,
 ) {
-
     var expiresAt: LocalDateTime = LocalDateTime.now(ZoneOffset.UTC)
 
     /** Lag time of 10 seconds */
@@ -58,9 +58,10 @@ data class AuthToken(
     )
 
     init {
-        expiresAt = LocalDateTime.now(ZoneOffset.UTC).plusSeconds(
-            if (accessToken.isNotEmpty() && expiresIn > 0) expiresIn - lagTime else -lagTime,
-        )
+        expiresAt =
+            LocalDateTime.now(ZoneOffset.UTC).plusSeconds(
+                if (accessToken.isNotEmpty() && expiresIn > 0) expiresIn - lagTime else -lagTime,
+            )
     }
 
     fun isActive(): Boolean {
@@ -78,11 +79,12 @@ data class AuthToken(
         }
 
         val now = LocalDateTime.now(ZoneOffset.UTC)
-        this.expiresAt = if (this.accessToken.isNotEmpty() && this.expiresIn > 0L) {
-            now.plusSeconds(this.expiresIn - lagTime)
-        } else {
-            now.minusSeconds(lagTime)
-        }
+        this.expiresAt =
+            if (this.accessToken.isNotEmpty() && this.expiresIn > 0L) {
+                now.plusSeconds(this.expiresIn - lagTime)
+            } else {
+                now.minusSeconds(lagTime)
+            }
 
         return this
     }
@@ -133,7 +135,10 @@ class AuthTokenAdapter : TypeAdapter<AuthToken>() {
         return AuthToken(authToken.accessToken, authToken.tokenType, authToken.expiresIn, authToken.refreshToken)
     }
 
-    override fun write(jsonWriter: JsonWriter?, authToken: AuthToken?) {
+    override fun write(
+        jsonWriter: JsonWriter?,
+        authToken: AuthToken?,
+    ) {
         jsonWriter?.beginObject()
         jsonWriter?.name("access_token")
         jsonWriter?.value(authToken?.accessToken)

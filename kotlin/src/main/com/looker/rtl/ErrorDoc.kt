@@ -110,6 +110,7 @@ interface IErrorDoc {
 
 /** Class to process Looker API error payloads and retrieve error documentation */
 class ErrorDoc(val sdk: APIMethods, val cdnUrl: String = ErrorCodesUrl) : IErrorDoc {
+    @Suppress("ktlint:standard:property-naming")
     companion object {
         /** Location of the public CDN for Looker API Error codes */
         const val ErrorCodesUrl = "https://static-a.cdn.looker.app/errorcodes/"
@@ -118,9 +119,10 @@ class ErrorDoc(val sdk: APIMethods, val cdnUrl: String = ErrorCodesUrl) : IError
         const val ErrorDocNotFound = "### No documentation found for "
 
         /** API error document_url link pattern */
-        private const val ErrorDocPatternExpression =
-            """(?<redirector>https://docs\.looker\.com/r/err/|https://cloud\.google\.com/looker/docs/r/err/)(?<apiVersion>.*)/(?<statusCode>\d{3})(?<apiPath>.*)"""
-        val ErrorDocRx = Regex(ErrorDocPatternExpression, RegexOption.IGNORE_CASE)
+        private const val ERROR_DOC_PATTERN_EXPRESSION =
+            """(?<redirector>https://docs\.looker\.com/r/err/|https://cloud\.google\.com/looker/docs/r/err/)""" +
+                """(?<apiVersion>.*)/(?<statusCode>\d{3})(?<apiPath>.*)"""
+        val ErrorDocRx = Regex(ERROR_DOC_PATTERN_EXPRESSION, RegexOption.IGNORE_CASE)
     }
 
     private var _index: ErrorCodeIndex? = null
@@ -185,10 +187,11 @@ class ErrorDoc(val sdk: APIMethods, val cdnUrl: String = ErrorCodesUrl) : IError
 
     override fun specPath(path: String): String {
         val rx = Regex("""(:\w+)""")
-        val result = path.replace(rx) {
-            val x = it.value.substring(1)
-            "{$x}"
-        }
+        val result =
+            path.replace(rx) {
+                val x = it.value.substring(1)
+                "{$x}"
+            }
         return result
     }
 
@@ -213,7 +216,8 @@ class ErrorDoc(val sdk: APIMethods, val cdnUrl: String = ErrorCodesUrl) : IError
     }
 
     override fun methodName(errorMdUrl: String): String {
-        // No named capture groups yet but the named group expression is supported/ignored so no need to make it different from TS for Kotlin
+        // No named capture groups yet, but the named group expression is supported/ignored
+        // so no need to make it different from TS for Kotlin
         // https://youtrack.jetbrains.com/issue/KT-48246/KJS-Add-support-for-named-capture-group-and-capture-indices-in-MatchResult
         val errorMdRx = Regex("""(?<name>\w+)_\d{3}\.md""", RegexOption.IGNORE_CASE)
         val match = errorMdRx.find(errorMdUrl) ?: return ""

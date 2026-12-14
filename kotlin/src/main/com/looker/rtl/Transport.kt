@@ -122,7 +122,8 @@ sealed class SDKResponse {
          * success
          */
         @Deprecated(
-            "This method throws java.lang.Error, which is not recommended for use in application code. Please use SDKResponse.getOrThrow() instead.",
+            "This method throws java.lang.Error, which is not recommended for use in application code. " +
+                "Please use SDKResponse.getOrThrow() instead.",
         )
         fun <T> ok(response: SDKResponse): T {
             @Suppress("UNCHECKED_CAST")
@@ -149,7 +150,8 @@ data class LookerApiException(
 
 /** Response handler that throws an error on error response, returns success result on success */
 @Deprecated(
-    "This method throws java.lang.Error, which is not recommended for use in application code. Please use SDKResponse.getOrThrow() instead.",
+    "This method throws java.lang.Error, which is not recommended for use in application code. " +
+        "Please use SDKResponse.getOrThrow() instead.",
 )
 fun <T> ok(response: SDKResponse) = SDKResponse.ok<T>(response)
 
@@ -292,9 +294,8 @@ open class Transport(
     fun makeUrl(
         path: String,
         queryParams: Values = emptyMap(),
-        authenticator: Authenticator? =
-            null, // TODO figure out why ::defaultAuthenticator is matching when it
-        // shouldn't
+        // TODO figure out why ::defaultAuthenticator is matching when it shouldn't
+        authenticator: Authenticator? = null,
     ): String =
         if (path.startsWith("http://", true) || path.startsWith("https://", true)) {
             "" // full path was passed in

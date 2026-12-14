@@ -113,18 +113,19 @@ class TestTransport {
 
     @Test
     fun testJsonTyping() {
-        val payload = """
-{
-  "string1": 1,
-  "num1": 1,
-  "string2": "2",
-  "num2": "2",
-  "string3": "3",
-  "num3": 3,
-  "string4": "4",
-  "num4": 4
-}
-        """.trimIndent()
+        val payload =
+            """
+            {
+              "string1": 1,
+              "num1": 1,
+              "string2": "2",
+              "num2": "2",
+              "string3": "3",
+              "num3": 3,
+              "string4": "4",
+              "num4": 4
+            }
+            """.trimIndent()
         // / we use GSon so verify GSon handles ... flexible ... json
         val gson = Gson()
         val testModel = gson.fromJson(payload, TestModel::class.java)
