@@ -28,4 +28,4 @@ function stop_port() {
 stop_port $WEBPORT
 docker rm -f "$NAME" 1> /dev/null
 docker pull "$DOCK"
-docker run --name "$NAME" -d -p $WEBPORT:9999 -p $APIPORT:19999 "$DOCK"
+docker run --name "$NAME" -d -p $WEBPORT:9999 -p $APIPORT:19999 -e FF_DISALLOW_API_LOGIN_QUERY_PARAMS=true "$DOCK"
