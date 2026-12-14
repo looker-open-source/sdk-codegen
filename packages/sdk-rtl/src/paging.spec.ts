@@ -251,6 +251,24 @@ describe('paging', () => {
       expect(actual.offset).toEqual(0);
     });
 
+    it('will not follow a paging link to another host', async () => {
+      const hijacked = `<https://evil.example.com/api/4.0/alerts/search?fields=id&limit=3&offset=6>; rel="next"`;
+      const hijackedResponse = mockRawResponse(firstUrl);
+      hijackedResponse.headers = {
+        [LinkHeader]: hijacked,
+        [TotalCountHeader]: ` ${totalCount}`,
+      };
+      const paged = await pager(sdk, () =>
+        mockRawResponseSuccess(transport, mockedRows, hijackedResponse)
+      );
+      expect(paged.more()).toEqual(true);
+      const rawRequest = jest.spyOn(BrowserTransport.prototype, 'rawRequest');
+      rawRequest.mockClear();
+      const actual = await paged.nextPage();
+      expect(actual.ok).toEqual(false);
+      expect(rawRequest).not.toHaveBeenCalled();
+    });
+
     it('supports paging', async () => {
       const paged = await pager(sdk, () =>
         mockRawResponseSuccess(transport, mockedRows, mockRawResponse())

@@ -311,6 +311,28 @@ export class Paging<TSuccess extends ILength, TError>
     this.items = [] as unknown as TSuccess;
   }
 
+  /**
+   * Is this paging link on the configured API server?
+   *
+   * The url is taken from the `Link` response header, so it is picked by
+   * whatever answered the request rather than by the caller, and `getRel`
+   * runs the session authenticator over it.
+   * @param link url from the Link header
+   * @private
+   */
+  private onApiServer(link: string): boolean {
+    const base =
+      this.options?.base_url ?? this.sdk.authSession.settings.base_url ?? '';
+    const page =
+      typeof window === 'undefined' ? undefined : window.location.href;
+    try {
+      const apiUrl = new URL(base, page);
+      return new URL(link, apiUrl).origin === apiUrl.origin;
+    } catch {
+      return false;
+    }
+  }
+
   async getRel(
     name: PageLinkRel,
     limit?: number,
@@ -328,6 +350,15 @@ export class Paging<TSuccess extends ILength, TError>
     };
 
     let link = rel.url;
+    if (!this.onApiServer(link)) {
+      result = {
+        ok: false,
+        error: new Error(
+          `${name} paging link is not on the API server`
+        ) as unknown as TError,
+      };
+      return result;
+    }
     if (limit !== undefined) {
       if (offset === undefined) {
         offset = 0;
