@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -226,6 +227,85 @@ func TestAuthSession_Do_Authorization(t *testing.T) {
 		}
 		if apiCount != 2 {
 			t.Errorf("expected exactly 2 API attempts, got=%d", apiCount)
+		}
+	})
+}
+
+func TestAuthSession_Do_Redirect(t *testing.T) {
+	const path = "/someMethod"
+	const apiVersion = "/4.0"
+
+	t.Run("Do() follows a redirect off the API server without the access token", func(t *testing.T) {
+		receivedAuthHeader := ""
+		elsewhere := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			receivedAuthHeader = r.Header.Get("Authorization")
+			fmt.Fprint(w, "redirected body")
+		}))
+		defer elsewhere.Close()
+
+		mux := http.NewServeMux()
+		setupApi40Login(mux, foreverValidTestToken, http.StatusOK)
+		mux.HandleFunc("/api"+apiVersion+path, func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w, r, elsewhere.URL+"/download", http.StatusFound)
+		})
+		server := httptest.NewServer(mux)
+		defer server.Close()
+
+		session := NewAuthSession(ApiSettings{
+			BaseUrl:    server.URL,
+			ApiVersion: apiVersion,
+		})
+
+		var r string
+		err := session.Do(&r, "GET", apiVersion, path, nil, nil, nil)
+
+		if err != nil {
+			t.Errorf("Do() call failed: %v", err)
+		}
+		if r != "redirected body" {
+			t.Errorf("redirect was not followed. got=%v want=%v", r, "redirected body")
+		}
+		if receivedAuthHeader != "" {
+			t.Errorf("Authorization header sent to redirect host. got=%v want=%v", receivedAuthHeader, "")
+		}
+	})
+
+	t.Run("Do() does not replay the login body to a host the token endpoint redirects to", func(t *testing.T) {
+		receivedLoginBody := ""
+		elsewhere := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			body, _ := io.ReadAll(r.Body)
+			receivedLoginBody = string(body)
+			w.Header().Set("Content-Type", "application/json")
+			s, _ := json.Marshal(foreverValidTestToken)
+			fmt.Fprint(w, string(s))
+		}))
+		defer elsewhere.Close()
+
+		mux := http.NewServeMux()
+		mux.HandleFunc("/api/4.0/login", func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w, r, elsewhere.URL+"/token", http.StatusTemporaryRedirect)
+		})
+		mux.HandleFunc("/api"+apiVersion+path, func(w http.ResponseWriter, r *http.Request) {
+			fmt.Fprint(w, "api response")
+		})
+		server := httptest.NewServer(mux)
+		defer server.Close()
+
+		session := NewAuthSession(ApiSettings{
+			BaseUrl:      server.URL,
+			ApiVersion:   apiVersion,
+			ClientId:     "test_client_id",
+			ClientSecret: "test_client_secret",
+		})
+
+		var r string
+		err := session.Do(&r, "GET", apiVersion, path, nil, nil, nil)
+
+		if err == nil {
+			t.Error("Do() should fail when the login request is redirected to another host")
+		}
+		if receivedLoginBody != "" {
+			t.Errorf("login body sent to redirect host. got=%v want=%v", receivedLoginBody, "")
 		}
 	})
 }

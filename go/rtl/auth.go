@@ -38,6 +38,47 @@ func (t *transportWithHeaders) RoundTrip(req *http.Request) (*http.Response, err
 	return t.Base.RoundTrip(req)
 }
 
+// onApiServer reports whether target points at the same scheme and host as the
+// configured API server.
+func onApiServer(apiServer, target *url.URL) bool {
+	if apiServer == nil || target == nil || apiServer.Host == "" {
+		return false
+	}
+	return strings.EqualFold(apiServer.Scheme, target.Scheme) &&
+		strings.EqualFold(apiServer.Host, target.Host)
+}
+
+// apiServerOnlyAuth adds the OAuth2 credentials only while the request is still
+// addressed to the configured API server. http.Client drops Authorization from
+// a request it redirects to another host, but oauth2.Transport re-adds it on
+// every hop, so without this the access token follows a Location header
+// wherever it points.
+type apiServerOnlyAuth struct {
+	authorized   http.RoundTripper
+	unauthorized http.RoundTripper
+	apiServer    *url.URL
+}
+
+func (t *apiServerOnlyAuth) RoundTrip(req *http.Request) (*http.Response, error) {
+	if onApiServer(t.apiServer, req.URL) {
+		return t.authorized.RoundTrip(req)
+	}
+	return t.unauthorized.RoundTrip(req)
+}
+
+// stayOnTokenHost keeps the token request on the host it was sent to. A 307 or
+// 308 answer replays the POST body, and that body carries client_id and
+// client_secret.
+func stayOnTokenHost(req *http.Request, via []*http.Request) error {
+	if len(via) >= 10 {
+		return fmt.Errorf("stopped after %d redirects", len(via))
+	}
+	if !onApiServer(via[0].URL, req.URL) {
+		return fmt.Errorf("refusing redirect from %s to %s for the login request", via[0].URL.Host, req.URL.Host)
+	}
+	return nil
+}
+
 type resettableTokenSource struct {
 	mu  sync.Mutex
 	new func() oauth2.TokenSource
@@ -113,7 +154,10 @@ func NewAuthSessionWithTransport(config ApiSettings, transport http.RoundTripper
 		context.Background(),
 		oauth2.HTTPClient,
 		// Will set "x-looker-appid" Header on TokenURL requests
-		&http.Client{Transport: appIdHeaderTransport},
+		&http.Client{
+			Transport:     appIdHeaderTransport,
+			CheckRedirect: stayOnTokenHost,
+		},
 	)
 
 	tokenSource := newResettableTokenSource(func() oauth2.TokenSource {
@@ -127,9 +171,18 @@ func NewAuthSessionWithTransport(config ApiSettings, transport http.RoundTripper
 		Base: appIdHeaderTransport,
 	}
 
+	apiServer, err := url.Parse(config.BaseUrl)
+	if err != nil {
+		apiServer = nil
+	}
+
 	return &AuthSession{
-		Config:      config,
-		Client:      http.Client{Transport: oauthTransport},
+		Config: config,
+		Client: http.Client{Transport: &apiServerOnlyAuth{
+			authorized:   oauthTransport,
+			unauthorized: appIdHeaderTransport,
+			apiServer:    apiServer,
+		}},
 		tokenSource: tokenSource,
 	}
 }
