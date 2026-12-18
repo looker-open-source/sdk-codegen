@@ -28,15 +28,33 @@ var defaultSettings ApiSettings = ApiSettings{
 	Timeout:    120,
 }
 
-func cleanBaseUrl(val string) string {
+// unquote strips a matching pair of surrounding single, double or back quotes
+func unquote(val string) string {
 	if len(val) >= 2 {
 		first := val[0]
 		last := val[len(val)-1]
 		if (first == '"' || first == '\'' || first == '`') && last == first {
-			val = val[1 : len(val)-1]
+			return val[1 : len(val)-1]
 		}
 	}
-	return strings.TrimRight(val, "/")
+	return val
+}
+
+// boolDefault reads a configuration value as a boolean, ignoring surrounding
+// whitespace, quotes and case. Values that spell neither true nor false fall
+// back to defaultVal instead of being treated as false.
+func boolDefault(val string, defaultVal bool) bool {
+	switch strings.ToLower(strings.TrimSpace(unquote(strings.TrimSpace(val)))) {
+	case "true", "t", "1", "y", "yes", "on":
+		return true
+	case "false", "f", "0", "n", "no", "off":
+		return false
+	}
+	return defaultVal
+}
+
+func cleanBaseUrl(val string) string {
+	return strings.TrimRight(unquote(val), "/")
 }
 
 func NewSettingsFromFile(file string, section *string) (ApiSettings, error) {
@@ -68,8 +86,7 @@ func NewSettingsFromEnv() (ApiSettings, error) {
 		settings.ApiVersion = v
 	}
 	if v, present := os.LookupEnv(verifySslEnvKey); present {
-		s := strings.ToLower(v)
-		settings.VerifySsl = s == "true" || s == "t" || s == "1" || s == "y" || s == "yes"
+		settings.VerifySsl = boolDefault(v, settings.VerifySsl)
 	}
 	if v, present := os.LookupEnv(timeoutEnvKey); present {
 		timeout, err := strconv.ParseInt(v, 10, 32)
