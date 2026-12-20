@@ -34,6 +34,15 @@ export type UserPermission = 'delete' | 'create' | 'update';
 
 export type UserRole = 'user' | 'staff' | 'judge' | 'admin';
 
+/**
+ * Is this Looker's `Admin` role?
+ *
+ * Only the built-in `Admin` role grants Hackathon administrator rights, so the
+ * name is compared in full rather than searched for
+ */
+const isAdminRole = (role: IRole) =>
+  role.name?.trim().toLowerCase() === 'admin';
+
 export interface IHackerProps {
   /** Looker user object */
   user: ILookerUser;
@@ -132,7 +141,7 @@ export class Hacker implements IHacker {
       this.judgeRole = roles.find((r: IRole) =>
         r.name?.match(/hackathon judge/i)
       );
-      this.adminRole = roles.find((r: IRole) => r.name?.match(/admin/i));
+      this.adminRole = roles.find(isAdminRole);
     } catch (error) {
       // user doesn't have roles, so the user role will default to 'user' only
     }
@@ -349,7 +358,7 @@ export class Hackers extends TypedRows<Hacker> {
       const roles = await this.sdk.ok(
         this.sdk.all_roles({ fields: 'name,id' })
       );
-      const adminRole = roles.find((r: IRole) => r.name?.match(/admin/i));
+      const adminRole = roles.find(isAdminRole);
       if (adminRole) {
         const users = await this.sdk.ok(
           // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
