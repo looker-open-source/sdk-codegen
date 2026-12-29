@@ -186,12 +186,12 @@ class RequestsTransport(transport.Transport):
                 transport.response_mode(resp.headers.get("content-type", "")),
                 status_code=getattr(resp, "status_code", None),
             )
-        encoding = cast(
-            Optional[str],
-            requests.utils.get_encoding_from_headers(resp.headers),
-        )
-        if encoding:
-            ret.encoding = encoding
+                encoding = cast(
+                    Optional[str],
+                    requests.utils.get_encoding_from_headers(resp.headers),
+                )
+                if encoding:
+                    ret.encoding = encoding
         return ret
 
 
