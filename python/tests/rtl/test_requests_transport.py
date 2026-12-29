@@ -20,7 +20,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-from typing import cast, Dict, MutableMapping
+from typing import cast, MutableMapping, Optional
 
 import attr
 import pytest  # type: ignore
@@ -44,14 +44,15 @@ class Session:
     """Fake requests.Session"""
 
     def __init__(self, ret_val, error=False):
+        self.headers = {}
         self.ret_val = ret_val
         self.error = error
-        self.headers: Dict[str, str] = {}
         self.calls = []
 
     def request(
         self, method, url, auth, params, data, headers, timeout, allow_redirects=True
     ):
+        """Fake requests.Session.request"""
         self.calls.append(
             {
                 "method": method,
@@ -70,25 +71,31 @@ class Session:
         return self.ret_val
 
 
-@attr.s(auto_attribs=True)
-class TransportSettings:
+@attr.s(auto_attribs=True, kw_only=True)
+class TransportSettings(transport.PTransportSettings):
     """Fake TransportSettings"""
 
-    base_url: str
-    timeout: int = 120
-    headers: Dict[str, str] = {}
+    base_url: str = ""
     verify_ssl: bool = True
+    timeout: int = 120
+    headers: Optional[MutableMapping[str, str]] = None
     agent_tag: str = "foobar"
+
+    def is_configured(self):
+        return True
 
 
 @pytest.fixture
 def settings():
-    return TransportSettings(base_url="/some/path")
+    """Fake TransportSettings fixture"""
+    return TransportSettings(headers=None, verify_ssl=True)
 
 
 def test_configure(settings):
+    """Test RequestsTransport.configure"""
     tp = requests_transport.RequestsTransport.configure(settings)
-    assert isinstance(tp.session, requests.Session)
+    assert isinstance(tp, requests_transport.RequestsTransport)
+    assert tp.settings == settings
     assert tp.session.verify == settings.verify_ssl
     assert tp.session.headers.get(transport.LOOKER_API_ID) == settings.agent_tag
 
@@ -96,27 +103,30 @@ def test_configure(settings):
 @pytest.mark.parametrize(
     "headers,encoding,mode",
     [
-        ({"content-type": "application/json"}, "utf-8", transport.ResponseMode.STRING),
+        ({"Content-Type": "application/json"}, "utf-8", transport.ResponseMode.STRING),
         (
-            {"content-type": "application/json;charset=utf-16"},
-            "utf-16",
+            {"Content-Type": "application/json; charset=utf-8"},
+            "utf-8",
             transport.ResponseMode.STRING,
         ),
-        ({"content-type": "text/html"}, "ISO-8859-1", transport.ResponseMode.STRING),
         (
-            {"content-type": "text/html;charset=utf-16"},
-            "utf-16",
+            {"Content-Type": "application/json; charset=iso-8859-1"},
+            "iso-8859-1",
             transport.ResponseMode.STRING,
         ),
-        ({"content-type": "image/png"}, "utf-8", transport.ResponseMode.BINARY),
-        ({"content-type": "application/pdf"}, "utf-8", transport.ResponseMode.BINARY),
+        (
+            {"Content-Type": "application/octet-stream"},
+            "utf-8",
+            transport.ResponseMode.BINARY,
+        ),
+        ({"Content-Type": "image/png"}, "utf-8", transport.ResponseMode.BINARY),
+        ({"Content-Type": "text/csv"}, "utf-8", transport.ResponseMode.STRING),
     ],
 )
 def test_request_ok(settings, headers, encoding, mode):
+    """Test RequestsTransport.request with ok response"""
     session = Session(Response(True, b"hello", headers))
-    tp = requests_transport.RequestsTransport(
-        settings, cast(requests.Session, session)
-    )
+    tp = requests_transport.RequestsTransport(settings, cast(requests.Session, session))
     resp = tp.request(transport.HttpMethod.GET, "https://host")
     assert resp.ok is True
     assert resp.value == b"hello"
@@ -127,27 +137,30 @@ def test_request_ok(settings, headers, encoding, mode):
 @pytest.mark.parametrize(
     "headers,encoding,mode",
     [
-        ({"content-type": "application/json"}, "utf-8", transport.ResponseMode.STRING),
+        ({"Content-Type": "application/json"}, "utf-8", transport.ResponseMode.STRING),
         (
-            {"content-type": "application/json;charset=utf-16"},
-            "utf-16",
+            {"Content-Type": "application/json; charset=utf-8"},
+            "utf-8",
             transport.ResponseMode.STRING,
         ),
-        ({"content-type": "text/html"}, "ISO-8859-1", transport.ResponseMode.STRING),
         (
-            {"content-type": "text/html;charset=utf-16"},
-            "utf-16",
+            {"Content-Type": "application/json; charset=iso-8859-1"},
+            "iso-8859-1",
             transport.ResponseMode.STRING,
         ),
-        ({"content-type": "image/png"}, "utf-8", transport.ResponseMode.BINARY),
-        ({"content-type": "application/pdf"}, "utf-8", transport.ResponseMode.BINARY),
+        (
+            {"Content-Type": "application/octet-stream"},
+            "utf-8",
+            transport.ResponseMode.BINARY,
+        ),
+        ({"Content-Type": "image/png"}, "utf-8", transport.ResponseMode.BINARY),
+        ({"Content-Type": "text/csv"}, "utf-8", transport.ResponseMode.STRING),
     ],
 )
 def test_request_not_ok(settings, headers, encoding, mode):
+    """Test RequestsTransport.request with not ok response"""
     session = Session(Response(False, b"hello", headers))
-    tp = requests_transport.RequestsTransport(
-        settings, cast(requests.Session, session)
-    )
+    tp = requests_transport.RequestsTransport(settings, cast(requests.Session, session))
     resp = tp.request(transport.HttpMethod.GET, "https://host")
     assert resp.ok is False
     assert resp.value == b"hello"
@@ -156,10 +169,9 @@ def test_request_not_ok(settings, headers, encoding, mode):
 
 
 def test_request_error(settings):
+    """Test RequestsTransport.request with error"""
     session = Session(ret_val=None, error=True)
-    tp = requests_transport.RequestsTransport(
-        settings, cast(requests.Session, session)
-    )
+    tp = requests_transport.RequestsTransport(settings, cast(requests.Session, session))
     resp = tp.request(transport.HttpMethod.GET, "https://host")
     assert resp.ok is False
     assert resp.value == b"(54, 'Connection reset by peer')"
@@ -212,7 +224,7 @@ def test_cross_origin_redirect_without_body_strips_headers(settings):
                 {"Location": "https://other.example.net/path"},
                 status_code=302,
             ),
-            Response(True, b"hello", {"content-type": "text/html"}),
+            Response(True, b"hello", {"Content-Type": "text/html"}),
         ]
     )
     tp = requests_transport.RequestsTransport(
@@ -238,10 +250,8 @@ def test_same_origin_redirect_preserves_body_and_headers(settings):
     body = b"client_secret=secret&refresh_token=token"
     session = Session(
         [
-            Response(
-                False, b"", {"Location": "/api/login2"}, status_code=307
-            ),
-            Response(True, b"hello", {"content-type": "text/html"}),
+            Response(False, b"", {"Location": "/api/login2"}, status_code=307),
+            Response(True, b"hello", {"Content-Type": "text/html"}),
         ]
     )
     tp = requests_transport.RequestsTransport(
@@ -260,16 +270,12 @@ def test_same_origin_redirect_preserves_body_and_headers(settings):
     assert session.calls[1]["data"] == body
     assert session.calls[1]["headers"]["Authorization"] == "Bearer token"
 
-    redirect = Response(
-        False, b"", {"Location": "/api/login2"}, status_code=302
-    )
+    redirect = Response(False, b"", {"Location": "/api/login2"}, status_code=302)
     session = Session([redirect] * 11)
     tp = requests_transport.RequestsTransport(
         settings, cast(requests.Session, session)
     )
-    resp = tp.request(
-        transport.HttpMethod.GET, "https://looker.example.com/api/login"
-    )
+    resp = tp.request(transport.HttpMethod.GET, "https://looker.example.com/api/login")
     assert resp.ok is False
     assert b"Exceeded 10 redirects" in resp.value
     assert len(session.calls) == 11
