@@ -74,6 +74,27 @@ describe('ApiMethods', () => {
     expect(actual).toEqual(`/all_connections`);
   });
 
+  it('rejects dot-segment, empty, and backslash relative paths in makePath', () => {
+    for (const bad of [
+      '',
+      '/',
+      '/groups/../users/42',
+      '/groups/%2e%2e/users/42',
+      '/folders/./looks',
+      '/folders/%2e/looks',
+      '/groups//users',
+      '/groups/123/',
+      '/groups\\users',
+    ]) {
+      expect(() => api.makePath(bad, settings, mockAuth)).toThrow(
+        'Invalid path parameter'
+      );
+    }
+    expect(api.makePath('/groups/123/users/42', settings, mockAuth)).toEqual(
+      `${hostname}/api/${apiVersion}/groups/123/users/42`
+    );
+  });
+
   it('strips trailing slashes from base_url in makePath, functionalSdk, and BaseTransport.makeUrl', () => {
     const slashSettings = { base_url: `${hostname}/` } as IApiSettings;
     const slashSession = { settings: slashSettings } as IAuthSession;

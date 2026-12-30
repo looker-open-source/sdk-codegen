@@ -37,6 +37,7 @@ import {
   agentPrefix,
   composeObservers,
   getScopedObserver,
+  sdkError,
   sdkOk,
 } from './transport';
 import { stripTrailingSlashes } from './constants';
@@ -155,12 +156,40 @@ export class APIMethods implements IAPIMethods {
    * @param authenticator optional callback
    * @returns the fully specified request path including any query string parameters
    */
+  private assertSafeRelativePath(path: string) {
+    const rawPath = path.split(/[?#]/, 1)[0];
+    if (!rawPath || rawPath.includes('\\')) {
+      throw sdkError({ message: 'Invalid path parameter' });
+    }
+    const trimmed = rawPath.startsWith('/') ? rawPath.slice(1) : rawPath;
+    if (!trimmed) {
+      throw sdkError({ message: 'Invalid path parameter' });
+    }
+    for (const segment of trimmed.split('/')) {
+      if (segment === '') {
+        throw sdkError({ message: 'Invalid path parameter' });
+      }
+      let decoded = segment;
+      try {
+        decoded = decodeURIComponent(segment);
+      } catch (e) {
+        if (!(e instanceof URIError)) {
+          throw e;
+        }
+      }
+      if (decoded === '.' || decoded === '..') {
+        throw sdkError({ message: 'Invalid path parameter' });
+      }
+    }
+  }
+
   makePath(
     path: string,
     options: Partial<ITransportSettings>,
     authenticator?: Authenticator
   ) {
     if (path.match(/^(http:\/\/|https:\/\/)/gi)) return path;
+    this.assertSafeRelativePath(path);
     // is this an API-versioned call?
     const base = stripTrailingSlashes(
       authenticator ? this.apiPath : options.base_url

@@ -29,6 +29,7 @@ import type { ITransportSettings } from './transport';
 import {
   ResponseMode,
   encodeParam,
+  encodePathParam,
   observeResponse,
   responseMode,
   mergeOptions,
@@ -99,6 +100,15 @@ describe('Transport', () => {
     expect(encodeParam({ created_date: 'this year to second' })).toEqual(
       '%7B%22created_date%22%3A%22this%20year%20to%20second%22%7D'
     );
+  });
+
+  it('encodePathParam rejects empty and dot-segment values', () => {
+    expect(encodePathParam('foo/bar')).toEqual('foo%2Fbar');
+    expect(encodePathParam('foo%2Fbar')).toEqual('foo%2Fbar');
+    expect(encodePathParam('123')).toEqual('123');
+    for (const bad of [null, undefined, '', '.', '..', '%2e', '%2e%2e', '%2E%2E']) {
+      expect(() => encodePathParam(bad)).toThrow('Invalid path parameter');
+    }
   });
 
   it('verifySsl defaults to true when omitted or undefined', () => {

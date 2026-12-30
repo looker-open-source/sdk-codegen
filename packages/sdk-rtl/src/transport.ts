@@ -620,6 +620,41 @@ export function encodeParam(value: any) {
 }
 
 /**
+ * Encode a single URL path segment parameter and reject empty or dot-segment values
+ *
+ * @param value value of path parameter
+ * @returns URI encoded single path segment
+ */
+export function encodePathParam(value: any): string {
+  if (value === null || value === undefined) {
+    throw sdkError({ message: 'Invalid path parameter' });
+  }
+  let raw: string;
+  if (value instanceof Date) {
+    raw = value.toISOString();
+  } else if (value instanceof DelimArray) {
+    raw = value.toString();
+  } else {
+    raw = typeof value === 'object' ? JSON.stringify(value) : value.toString();
+  }
+  if (raw === '') {
+    throw sdkError({ message: 'Invalid path parameter' });
+  }
+  let decoded = raw;
+  try {
+    decoded = decodeURIComponent(raw);
+  } catch (e) {
+    if (!(e instanceof URIError)) {
+      throw e;
+    }
+  }
+  if (decoded === '.' || decoded === '..') {
+    throw sdkError({ message: 'Invalid path parameter' });
+  }
+  return encodeParam(raw);
+}
+
+/**
  * Converts `Values` to query string parameter format
  * @param values Name/value collection to encode
  * @returns {string} query string parameter formatted values. Both `false` and `null` are included. Only `undefined` are omitted.
