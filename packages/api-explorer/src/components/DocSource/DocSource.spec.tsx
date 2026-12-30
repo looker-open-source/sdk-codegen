@@ -111,4 +111,13 @@ describe('DocSource', () => {
       `${declaration.sourceFile}#L${declaration.line}`
     );
   });
+
+  test('it renders no link for a non-http declaration origin', async () => {
+    const hostile: IDeclarationMine = {
+      ...declarations,
+      remoteOrigin: 'javascript:alert(document.domain)//',
+    };
+    renderWithLode(<DocSource type={type} />, examples, hostile);
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
 });
