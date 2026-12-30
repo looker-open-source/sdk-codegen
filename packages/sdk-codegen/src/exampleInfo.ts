@@ -119,6 +119,21 @@ export type SourceLink = (
 ) => string;
 
 /**
+ * Source links are built from the `remoteOrigin` of a mined index that is
+ * fetched at run time, so a link that is not http(s) is discarded rather than
+ * handed to a renderer as an href
+ * @param link source link to check
+ */
+const httpLink = (link: string): string => {
+  try {
+    const { protocol } = new URL(link);
+    return protocol === 'https:' || protocol === 'http:' ? link : '';
+  } catch {
+    return '';
+  }
+};
+
+/**
  * Create a permalink for a github file with line number
  * @param remote https url for repository
  * @param hash commit hash
@@ -131,7 +146,7 @@ export const permaLink: SourceLink = (
   hash: string,
   fileName: string,
   line: number
-) => `${remote}/blob/${hash}/${fileName}#L${line}`;
+) => httpLink(`${remote}/blob/${hash}/${fileName}#L${line}`);
 
 /**
  * Create a permalink for a code search with commit hash and line number
@@ -145,7 +160,7 @@ export const codeSearchLink: SourceLink = (
   hash: string,
   fileName: string,
   line: number
-) => `${remote}/${fileName}?l=${line}&rcl=${hash}`;
+) => httpLink(`${remote}/${fileName}?l=${line}&rcl=${hash}`);
 
 /**
  * Create an IDE file link with line number
