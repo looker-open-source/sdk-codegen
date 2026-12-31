@@ -232,7 +232,7 @@ def test_encode_path_param(api: api_methods.APIMethods, value: str, expected: st
     assert api.encode_path_param(value) == expected
 
 
-@pytest.mark.parametrize("bad_value", [None, "", ".", "..", "%2e", "%2e%2e", "%2E%2E"])
+@pytest.mark.parametrize("bad_value", [None, "", ".", "..", "%2e", "%2e%2e", "%2E%2E", "..%2Fusers", "..%5Cusers"])
 def test_encode_path_param_rejects_empty_and_dot_segments(
     api: api_methods.APIMethods, bad_value
 ):
@@ -252,6 +252,8 @@ def test_encode_path_param_rejects_empty_and_dot_segments(
         "/groups//users",
         "/groups/123/",
         "/groups\\users",
+        "/groups/..%2Fusers",
+        "/groups/..%5Cusers",
     ],
 )
 def test_path_rejects_traversal_and_invalid_segments(

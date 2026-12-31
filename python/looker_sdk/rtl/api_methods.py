@@ -80,8 +80,12 @@ class APIMethods:
         if not raw_path:
             raise error.SDKError("Invalid path parameter.")
         for segment in raw_path.split("/"):
-            if segment == "" or urllib.parse.unquote(segment) in (".", ".."):
+            if segment == "":
                 raise error.SDKError("Invalid path parameter.")
+            decoded_segment = urllib.parse.unquote(segment).replace("\\", "/")
+            for sub_segment in decoded_segment.split("/"):
+                if sub_segment in ("", ".", ".."):
+                    raise error.SDKError("Invalid path parameter.")
         return urllib.parse.urljoin(self.api_path, path)
 
     def __enter__(self) -> "APIMethods":
@@ -148,8 +152,10 @@ class APIMethods:
         if not raw:
             raise error.SDKError("Invalid path parameter.")
         decoded = urllib.parse.unquote(raw)
-        if decoded in (".", ".."):
-            raise error.SDKError("Invalid path parameter.")
+        normalized = decoded.replace("\\", "/")
+        for segment in normalized.split("/"):
+            if segment in ("", ".", ".."):
+                raise error.SDKError("Invalid path parameter.")
         return urllib.parse.quote(decoded, safe="")
 
     _AUTH_ENDPOINT_RE = re.compile(r"^/?(login(/.*)?|logout)$", re.IGNORECASE)
