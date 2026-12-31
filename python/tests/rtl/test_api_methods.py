@@ -232,6 +232,73 @@ def test_encode_path_param(api: api_methods.APIMethods, value: str, expected: st
     assert api.encode_path_param(value) == expected
 
 
+@pytest.mark.parametrize("bad_value", [None, "", ".", "..", "%2e", "%2e%2e", "%2E%2E", "..%2Fusers", "..%5Cusers"])
+def test_encode_path_param_rejects_empty_and_dot_segments(
+    api: api_methods.APIMethods, bad_value
+):
+    with pytest.raises(error.SDKError):
+        api.encode_path_param(bad_value)
+
+
+@pytest.mark.parametrize(
+    "bad_path",
+    [
+        "",
+        "/",
+        "/groups/../users/42",
+        "/groups/%2e%2e/users/42",
+        "/folders/./looks",
+        "/folders/%2e/looks",
+        "/groups//users",
+        "/groups/123/",
+        "/groups\\users",
+        "/groups/..%2Fusers",
+        "/groups/..%5Cusers",
+    ],
+)
+def test_path_rejects_traversal_and_invalid_segments(
+    api: api_methods.APIMethods, bad_path: str
+):
+    with pytest.raises(error.SDKError):
+        api._path(bad_path)
+
+
+def test_sdk_methods_reject_dot_segment_traversal(tmp_path, monkeypatch):
+    for setting in ["BASE_URL", "CLIENT_ID", "CLIENT_SECRET"]:
+        monkeypatch.delenv(f"LOOKERSDK_{setting}", raising=False)
+    ini = tmp_path / "looker.ini"
+    ini.write_text(
+        "[Looker]\n"
+        "base_url=https://host1.looker.com:19999\n"
+        "client_id=test_id\n"
+        "client_secret=test_secret\n"
+    )
+    settings = api_settings.ApiSettings(filename=str(ini), env_prefix="LOOKERSDK")
+    called = []
+
+    class RecordingTransport(transport.Transport):
+        @classmethod
+        def configure(cls, _settings):
+            return cls()
+
+        def request(self, method, path, query_params=None, body=None, authenticator=None, transport_options=None):
+            called.append((method, path))
+            return transport.Response(
+                ok=True, value=b"", response_mode=transport.ResponseMode.STRING, status_code=200
+            )
+
+    xp = RecordingTransport()
+    session = auth_session.AuthSession(settings, xp, serialize.deserialize40, "4.0")
+    sdk = methods40.Looker40SDK(
+        session, serialize.deserialize40, serialize.serialize40, xp, "4.0"
+    )
+    with pytest.raises(error.SDKError):
+        sdk.delete_group_user(group_id="%2e%2e", user_id="42")
+    with pytest.raises(error.SDKError):
+        sdk.login_user(user_id="%2e")
+    assert called == []
+
+
 def test_reauthenticates_once_on_401(tmp_path, monkeypatch):
     for setting in ["BASE_URL", "CLIENT_ID", "CLIENT_SECRET"]:
         monkeypatch.delenv(f"LOOKERSDK_{setting}", raising=False)
